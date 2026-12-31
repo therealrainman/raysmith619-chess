@@ -1,7 +1,10 @@
-#.gitignore
-# for chess
+#.gitignore for chess
 log/*
 *.properties
 *.pyc
 src/_OLD/*
 errors/*
+
+# Python
+uv.lock
+*venv*

@@ -10,3 +10,6 @@ gui = [
     "wxpython>=4.4.0",
 ]
 speech = ["pyttsx3"]
+qt = [
+    "pyside6-essentials>=6.12.1",
+]

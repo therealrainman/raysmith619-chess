@@ -22,6 +22,13 @@ Because of some hard to address issues, there are a number of errors during star
  I confess that I've not pushed my latest updates of graphics_braille to pypi.  My latest listing is at the end of
  this document.
 
+### Graphical viewer
+Run the PySide6 viewer, which opens the default game at its starting position and begins playback when you press Play, with:
+```
+uv run --extra qt chess_game_viewer.py
+```
+Use the buttons or move list to navigate. Keyboard shortcuts: Space (play/pause), Left/Right (previous/next move), Home (restart).
+
 ### Terminal playback
 Run the terminal game viewer with `uv run main.py`. To speak each move, install the optional speech dependency and enable it:
 ```

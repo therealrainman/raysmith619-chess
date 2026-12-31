@@ -9,7 +9,7 @@ import chess
 import chess.pgn
 
 
-DEFAULT_INTERVAL = 5.0
+DEFAULT_INTERVAL = 1.0
 DEFAULT_GAME_PGN = """
 [Event "Third Rosenwald Trophy"]
 [Site "New York, NY USA"]
@@ -75,13 +75,16 @@ def play_game(game, interval=DEFAULT_INTERVAL, output=None):
     print_position(board, "Starting position", output)
 
     for index, move in enumerate(moves):
+        print("-" * 40, file=output)
         san = board.san(move)
         if board.turn == chess.WHITE:
-            move_description = f"After {board.fullmove_number}. {san}"
+            notation = f"After {board.fullmove_number}. {san}"
         else:
-            move_description = f"After {board.fullmove_number}... {san}"
+            notation = f"After {board.fullmove_number}... {san}"
+        move_description = f"Move {index + 1}/{len(moves)}: {notation}"
         board.push(move)
         print_position(board, move_description, output)
+        print()
         if interval and index + 1 < len(moves):
             time.sleep(interval)
 
@@ -110,4 +113,3 @@ def main(argv=None, output=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-

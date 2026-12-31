@@ -43,16 +43,12 @@ def load_default_game():
 
 
 def print_position(board, description, output):
-    """Print a position as FEN and an ASCII board."""
+    """Print a position as FEN and python-chess's ASCII board."""
     print(f"\n{description}", file=output)
     print(f"FEN: {board.fen()}", file=output)
     print("   a b c d e f g h", file=output)
-    for rank in range(7, -1, -1):
-        row = []
-        for file_index in range(8):
-            piece = board.piece_at(chess.square(file_index, rank))
-            row.append(piece.symbol() if piece is not None else ".")
-        print(f"{rank + 1}  {' '.join(row)}", file=output)
+    for rank, row in zip(range(8, 0, -1), str(board).splitlines()):
+        print(f"{rank}  {row}", file=output)
 
 
 def play_game(game, interval=DEFAULT_INTERVAL, output=None):

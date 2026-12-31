@@ -10,16 +10,16 @@ class ChessboardPrint:
                 ):
         if board is None:
             raise Exception(f"ChessboardPrint board is None")
-        
+
         self.board = board
         self.display_options = display_options
-        
+
     def display_board(self, mw=None, include_pieces=True,
                       display_options=None):
         display_str = self.display_board_str(include_pieces=include_pieces,
                                              display_options=display_options)
         SlTrace.lg(f"\n{display_str}\n", replace_non_ascii=None)
-        
+
     def display_board_str(self, mw=None, include_pieces=True,
                           display_options=None):
         """ Display board, always include pieces
@@ -32,7 +32,7 @@ class ChessboardPrint:
             display_options = []
         elif isinstance(display_options,str):
             display_options = display_options.split()
-            
+
         figure_pieces = {
             'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚',
             'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔',
@@ -67,21 +67,21 @@ class ChessboardPrint:
 
         if display_options is None:
             display_options = self.display_options
-        board_str = ""    
+        board_str = ""
         board = self.board
         """list of rows,
             each a list of cols,
             each list of squares
         """
         # Easy access to square contents
-        # access piece = pbs[ic][ir], None == empty         
+        # access piece = pbs[ic][ir], None == empty
         pb_squares = []
         for ic in range(board.nsqx):     # index col left to right
             col = []
             for ir in range(board.nsqy): # index row bottom to top
                 col.append(None)
             pb_squares.append(col)
-        
+
         pss = self.board.get_pieces()
         for ps in pss:
             if not (match_ps := re.match(r'^(\w)(\w)(\w)$', ps)):   # Ke1
@@ -90,7 +90,7 @@ class ChessboardPrint:
             ic = ord(file) - ord('a')
             ir = ord(rank)-ord('1')
             pb_squares[ic][ir] = piece
-        
+
         black_sq = "'"*4
         white_sq = "`"*len(black_sq)
         sq_size = len(white_sq)
@@ -106,7 +106,7 @@ class ChessboardPrint:
             #black_sq = emb4+"bk_cx"+emb4
             black_sq = emb4+":"+emb4
             white_sq = emb4+w_sq+emb4
-        
+
         if "visual" in display_options:
             board_str += horz_div_line_top+"\n"
         for ir in reversed(range(board.nsqy)):
@@ -120,7 +120,7 @@ class ChessboardPrint:
                     sq = black_sq if (ir+ic)%2==0 else white_sq
                     sq_spec = chr(ord('a')+ic)+str(ir+1)    # e.g. a1
                     if "visual" in display_options:
-                        sq = ""+sq                        
+                        sq = ""+sq
                     elif "square_notes" in display_options:
                         sq = " "+sq[0]+sq_spec+sq[-1]      # surrounding
                     elif "visual_s" in display_options:
@@ -147,7 +147,7 @@ class ChessboardPrint:
         if len(display_options) == 0 or "visual_s" in display_options:
             sep_str = "-"*len(row_str)
             board_str += sep_str + "\n"
-            
+
         if "visual_s" in display_options:
             ranks_str = " "
         else:
@@ -157,12 +157,12 @@ class ChessboardPrint:
                 rank_str = "  "+chr(ord('a')+ic)
             else:
                 rank_str = ", "+chr(ord('a')+ic)+" ,"
-            ranks_str += rank_str    
+            ranks_str += rank_str
         if "visual" in display_options:
             ranks_str = " "+ranks_str.replace(",","")
         board_str += ranks_str
         return board_str
-    
+
 if __name__ == "__main__":
     from chessboard import Chessboard
     display_options="visual"
@@ -170,12 +170,11 @@ if __name__ == "__main__":
 
     cb1 = Chessboard(pieces='FEN:rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR')
     cbp1 = ChessboardPrint(cb1)
-    
+
     cb2 = Chessboard(pieces=':Kc1Qe1kh7 w')
     cbp2 = ChessboardPrint(cb2)
     for option in [None, "visual", "visual_s"]:
-        SlTrace.lg(f"\nOption: {option}")   
+        SlTrace.lg(f"\nOption: {option}")
         for cbp in [cbp1, cbp2]:
             cbp.display_board(display_options=option)
-    
-    
+

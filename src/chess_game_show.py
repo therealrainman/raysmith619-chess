@@ -49,7 +49,7 @@ From https://en.wikipedia.org/wiki/Algebraic_notation_(chess)
 [Result "0-1"]
 [White "Donald Byrne"]
 [Black "Robert James Fischer"]
-"""    
+"""
 moves = """
 1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O
 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7
@@ -66,8 +66,8 @@ Nc3+ 41.Kc1 Rc2# 0-1
 step_through = True        # wait till user commands
 xs = True
 update_as_loaded = True     # Display board change as game loaded
-    
-quit_on_fail = True         # Quit on first fail    
+
+quit_on_fail = True         # Quit on first fail
 scan_max_loops = 1          # Limit scanning loops
 
 
@@ -109,7 +109,7 @@ def setup_display(moves=None):
             default: no moves
     """
     global cbs, cbd, move_spec_list
-    
+
     cb = Chessboard()           # For inital sizes
     cbs = ChessboardStack()
     cbs.push_bd(cb)
@@ -124,8 +124,8 @@ def setup_display(moves=None):
         move_specs = ChessMoveNotation.game_to_specs(moves)
         move_spec_list = move_specs[:]
     cbd.display_board()
-    
-    
+
+
 def setup_board(move_specs=None):
     """ Setup new game board
     :move_specs: list of move specifications
@@ -135,7 +135,7 @@ def setup_board(move_specs=None):
 
 setup_display()
 move_specs = ChessMoveNotation.game_to_specs(moves)
-setup_board(move_specs)    
+setup_board(move_specs)
 #cbd.mainloop()
 
 def get_move_desc():
@@ -158,7 +158,7 @@ def display_board(desc=None, new_display=False):
     """
     global cbs, cbd, cbp
     global move_interval    # msec between move change
-    
+
     if desc is None:
         desc = get_move_desc()
     display_options = "visual_s"
@@ -167,9 +167,9 @@ def display_board(desc=None, new_display=False):
     if cb is None:
         SlTrace.lg("No board to display")
         return
-    
+
     cbp = ChessboardPrint(cb)
-    
+
     bd_str = cbp.display_board_str(display_options=display_options)
     gdesc = "" if game_desc is None else game_desc
     if cbd.scan_nfile > 0:
@@ -200,15 +200,15 @@ def get_next_move():
     :returns: None if none left
                 ChessMove if a redo
                 move_spec if from move spec list
-    """    
+    """
     if (cm := cbs.move_redo()) is not None:  # Use redo, if any pending
         return cm   # bd_stack is adjusted
-    
+
     if len(move_spec_list) == 0:
         return None         # No more in list
-    
+
     move_spec = move_spec_list.pop(0)
-    return move_spec    
+    return move_spec
 
 def error_show(desc=None):
     """ Report error, saving file png text
@@ -217,7 +217,7 @@ def error_show(desc=None):
     cbd.error_show(desc=desc)
     if cbd.is_looping:
         stop_loop()
-        
+
 def do_move(cm_or_spec=None):
     """ Do next move
     :cm_or_spec: move(ChessMove) or move specifiction
@@ -227,13 +227,13 @@ def do_move(cm_or_spec=None):
         cm_or_spec = get_next_move()
         if cm_or_spec is None:
             return None
-        
+
     if isinstance(cm_or_spec, str):
         cb = cbs.get_bd()
         if cb is None:
             cb = Chessboard()
         cb = cbs.push_bd(cb)
-        cm = ChessMove(cb, spec=cm_or_spec)        
+        cm = ChessMove(cb, spec=cm_or_spec)
         SlTrace.lg(f"{cm}", "chess_move")
         cb.cm = cm
         if (decode_ret:=cm.decode(cm_or_spec)):
@@ -242,7 +242,7 @@ def do_move(cm_or_spec=None):
             SlTrace.lg(f"spec error:{cm.err}")
             error_show(desc=f"{err_prefix} {decode_ret = } spec error:{cm.err}")
             return None
-        
+
         cm.make_move()
     else:
         cm = cm_or_spec
@@ -250,7 +250,7 @@ def do_move(cm_or_spec=None):
         #stop_loop()
         return None
     return cm
-        
+
 def do_move_spec(spec):
     """ Do move specification (like do_move(spec))
     :spec: move specifiction
@@ -264,12 +264,12 @@ def do_move_spec(spec):
         SlTrace.lg(f"{err_prefix} {decode_ret = }")
         SlTrace.lg(f"spec error:{cm.err}")
         return cm.err
-    
+
     if (cm.make_move()):
-        return cm.err    
+        return cm.err
 
     return cm.err
-    
+
 def undo_move():
     """ Undo previous move, backing up to board state
     just before that move
@@ -303,22 +303,22 @@ def do_looping():
         display_board()
         if cbd.is_scanning:
             loop_game()
-        else:    
+        else:
             restart_game()
         return
 
     display_board()
 
-    
+
 def loop_game():
     """ Start looping game
     """
     if cbd.is_scanning_paused:
         cbd.scan_continue(move_interval=move_interval)
         return
-        
+
     cbd.start_looping(do_looping)
-    
+
 
 def stop_loop():
     """ Stop display looping
@@ -329,7 +329,7 @@ def scan_pause():
     """ Pause scanning
     """
     cbd.scan_pause()
-    
+
 def scan_move(move):
     """ Do move from scan
     :move: move specification
@@ -340,39 +340,39 @@ def scan_move(move):
         SlTrace.lg(f"{cm}", "move")
         #error_show(f"{cm}")
         return
-    
+
     desc = get_move_desc()
     display_board(desc=desc)
     return
-               
 
-    
+
+
 def scan_new_game(input):
     """ Start new scanning game
     :input: input string
     """
     global game_desc
-    
+
     game = cbd.sel_game
     if game is None:
         return          # None to have
-    
+
     setup_display()
     game_desc = f"{cbd.sel_short_desc} {cbd.scan_file_name}"
     setup_board(game.moves)
     display_board()
-    
+
 def get_file_games():
     """ Get games, already read, from file
         Setup game and display
     """
     global game_desc
     global move_spec_list
-    
+
     game = cbd.sel_game
     if game is None:
         return          # None to have
-    
+
     stop_loop()     # Stop action incase going
     restart_game()
     game_desc = cbd.sel_short_desc
@@ -387,7 +387,7 @@ def goto_move_idx(input):
     elif isinstance(input, str):
         if not (goto_match:=re.match(r'goto_move_idx?\s*(-?\d+)', input)):
             raise ChessError(f"goto_move_idx {input = } bad input")
-    
+
     val_str = goto_match.group(1)
     move_idx = int(val_str)
     stop_loop()
@@ -420,7 +420,7 @@ def get_fen_cmd(fen_str):
         cb = cbs.get_bd()
         if cb.fen_setup(cmd_str):
             SlTrace.lg(f"Bad FEN string: '{cb.err}'")
-        display_board()    
+        display_board()
 
 def do_moves(input):
     """ Add in move(s) to current board state
@@ -432,28 +432,28 @@ def do_moves(input):
         if (err:=do_move_spec(move_spec)):
             SlTrace.lg(f"Stop with error:{err}")
             break
-    display_board()            
+    display_board()
 
 def new_window():
     """ Create new independant window with current game state
     """
     display_board(desc="New Window", new_display=True)
-                    
+
     while (err:=do_move_spec(move_spec)):
         SlTrace.lg(f"Stop with error:{err}")
         break
-    display_board()            
+    display_board()
 
 def display_cmd_proc(input):
     """ Process display commands
         Note to synchronize display window, all calls should include display id
     """
-    
+
 def new_window():
     """ Create new independant window with current game state
     """
     display_board(desc="New Window", new_display=True)
-                    
+
 def display_cmd_proc(input):
     """ Process display commands
     :input: command string [<display id>] removed if present
@@ -477,9 +477,9 @@ def display_cmd_proc(input):
             if cbdisp is None:
                 raise ChessError(f"Display_id {display_id} out of range")
                 return
-            
+
             cbd = cbdisp
-            cbs = cbd.cbs         
+            cbs = cbd.cbs
     fen_cmd_prefix = "get_fen: "
     goto_move_idx_prefix = "goto_move_idx"
     cm = None
@@ -488,16 +488,16 @@ def display_cmd_proc(input):
         cmd,cmd_args = match_multi_cmd.groups()
         if cmd == "enter_moves":
             return do_moves(cmd_args)
-        
+
         elif cmd == "get_fen":
             return get_fen_cmd(cmd_args)
-        
+
         elif cmd == "goto_move_idx":
             return get_fen_cmd(cmd_args)
-        
+
         elif cmd == "scan_new_game":
             return scan_new_game(input)
-        
+
     if input == "f":    # Read game(s) from file
         get_file_games()
         return
@@ -505,28 +505,28 @@ def display_cmd_proc(input):
         cb = cbs.get_bd()
         cb.print_board_to_fen()
         return
-    
+
     elif input.startswith(fen_cmd_prefix):
         get_fen_cmd(input[len(fen_cmd_prefix):])
         return
-    
+
     elif input.startswith(goto_move_idx_prefix):
         goto_move_idx(input[len(goto_move_idx_prefix):])
         return
-    
+
     elif input.startswith("scan_new_game"):
         scan_new_game(input)
         return
-    
+
     elif (match_cmd := re.match(r'scan_move\s+(.*)', input)) is not None:
         move = match_cmd.group(1)
         scan_move(move)
         return
-    
+
     elif input == 'w':
         new_window()
         return
-    
+
     elif input == 's' or input == 'n':
         cm = do_move()
     elif input == 'u':
@@ -534,7 +534,7 @@ def display_cmd_proc(input):
         desc = get_move_desc()      # Incase at beginning
         display_board(desc=desc)
         return
-    
+
     elif input == 'r':
         cm = redo_move()
     elif input == 'p':
@@ -547,14 +547,14 @@ def display_cmd_proc(input):
     else:
         SlTrace.lg(f"Unrecognized cmd:{input}")
         return None
-    
+
     if cm is not None:
         desc = get_move_desc()
         display_board(desc=desc)
 
 
-cbd.set_cmd(display_cmd_proc)     
-cbd.set_moves_cmd(do_moves)     
+cbd.set_cmd(display_cmd_proc)
+cbd.set_moves_cmd(do_moves)
 cbd.update()
-            
-cbd.mainloop()     
+
+cbd.mainloop()

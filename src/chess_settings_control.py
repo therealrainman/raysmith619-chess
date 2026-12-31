@@ -10,7 +10,7 @@ from graphics_braille.select_trace import SlTrace
 from chess_settings_support import SettingsControl
 from chess_settings_server import ChessSettingsServer
 from wx_chess_settings_display import ChessSettingsDisplay
-    
+
 class ChessSettingsControl(SettingsControl):
     CONTROL_NAME_PREFIX = "CHESS_SETTINGS_CONTROL"
     def __init__(self,
@@ -61,7 +61,7 @@ class ChessSettingsControl(SettingsControl):
                 }
         if settings_dict is None:
             settings_dict = settings_def_dict
-            
+
         super().__init__(
                          settings_server=settings_server,
                          settings_display=settings_display,
@@ -71,16 +71,16 @@ class ChessSettingsControl(SettingsControl):
 
     def set_val(self, name, value, update_display=True):
         return super().set_val(name, value, update_display=update_display)
-    
-            
+
+
 if __name__ == '__main__':
     import sys
     import argparse
     import wx
-    
+
     app = wx.App()
     from chess_settings_support import SettingsDisplayBase
-    
+
     SlTrace.setProps()
     SlTrace.clearFlags()
     class TestFrame(wx.Frame):
@@ -98,18 +98,17 @@ if __name__ == '__main__':
             self.settings_control = SettingsControl(
                 settings_server=settings_server,
                 settings_display=settings_display)
-            
+
         def on_close(self, event=None):
             SlTrace.lg("SettingsControl closing")
             self.settings_control.on_close()
             SlTrace.onexit()
-            sys.exit()    
-                
-                
-            
+            sys.exit()
+
+
+
     tF = TestFrame(None)
-    
+
     app.MainLoop()
     SlTrace.lg("After app.MainLoop")
     tF.on_close()
-    

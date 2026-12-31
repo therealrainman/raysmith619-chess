@@ -15,7 +15,7 @@ class ChessSettingsServer:
         self.chess_loop_interval = 250
         self.end_game_interval = 250
         self.setting_is_stop_on_error = True
-        
+
         # combination settings
         self.settings_is_shortest_move = False
         self.settings_is_fastest_run = False
@@ -32,14 +32,14 @@ class ChessSettingsServer:
     Settings with explicit get/set functions
     "Use Shortest Move Interval" :
     """
-    
+
     def get_shortest_move(self):
         return self.settings_is_shortest_move
-    
+
     def set_shortest_move(self, value=True):
         self.settings_is_shortest_move = value
         self.setting_move_interval = 2
-        
+
     def get_fastest_run(self):
         return self.settings_is_fastest_run
 
@@ -59,5 +59,5 @@ class ChessSettingsServer:
             self.setting_is_printing_board = self.old_setting_is_printing_board
             self.setting_is_printing_fen = self.old_setting_is_printing_fen
             self.loop_interval = self.old_loop_interval
-                
+
         return self.settings_is_fastest_run

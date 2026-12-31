@@ -10,14 +10,14 @@ class ChessHelp(wx.Frame):
         :on_key_down: optional key down handler
         """
         self.on_key_down = on_key_down
-        
+
         super().__init__(None, title="Chess DisplayHelp",
                          size=(500, 300))
 
-        
+
         # Create a panel to hold the widgets
         panel = wx.Panel(self)
-        
+
         # Vertical sizer to stack text elements cleanly
         main_sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -51,11 +51,11 @@ class ChessHelp(wx.Frame):
 """
         help_text_ctrl.SetValue(help_text)
         self.Show()
-        
+
     def on_key_down(self, event):
         # Get the code of the pressed key
         key_code = event.GetKeyCode()
-        
+
         # Check for specific keys (e.g., Escape, Arrow keys, or standard characters)
         if key_code == wx.WXK_ESCAPE:
             print("Escape pressed - Closing Frame")
@@ -64,22 +64,22 @@ class ChessHelp(wx.Frame):
             print("Down Arrow pressed")
         else:
             print(f"Key pressed. KeyCode: {key_code}")
-            
+
         # Always allow the event to propagate so child widgets function normally
         event.Skip()
 
     def on_window_close(self,event=None):
         SlTrace.lg("wx_chess_help.on_window_close")
         self.Destroy()
-    
 
-        
+
+
 if __name__ == "__main__":
     def on_key_down(event):
         key = event.GetKeyCode()
         print(f"on_key_down:{key=}"
               f" {chr(key)=}")
-        
+
     app = wx.App(False)
     frame = ChessHelp()
     app.MainLoop()

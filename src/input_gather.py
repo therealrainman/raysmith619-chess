@@ -43,12 +43,12 @@ class InputGather:
         if title:
             self.input_window.title(title)
         self.is_opened = True
-        
-        if entry_label:                
+
+        if entry_label:
             label = tk.Label(self.input_window,
                              text=entry_label)    # Create Label with prompt
             label.pack(side=tk.LEFT)
-            
+
         self.entry_var = tk.StringVar(self.input_window)  # Holds the entry text
         self.entry = tk.Entry(self.input_window,
                         textvariable=self.entry_var, bd=3) # Create Entry space on right
@@ -60,7 +60,7 @@ class InputGather:
         ok_button.pack(side=tk.RIGHT)
         if xoff is not None and yoff is not None:
             self.input_window.geometry(f"+{xoff}+{yoff}")
-        
+
     def process_input(self, e=None):
         """ Process current input string,
         calling self.call_with_input with value
@@ -76,7 +76,7 @@ class InputGather:
         if self.clear_on_use:
             if self.is_opened:
                 self.entry.delete(0,tk.END)
-        
+
     def close(self):
         """ close window, freeing resources
         """
@@ -88,13 +88,13 @@ Testing Code which only gets run if this file is
 executed by itself
 """
 if __name__ == '__main__':
-    
+
     import tkinter as tk
-    
+
     mw = tk.Tk()
-    
+
     ig = None
-    
+
     def test_input(val):
         SlTrace.lg(f"test_input:{val = }")
         if val.lower() == "quit":
@@ -104,6 +104,6 @@ if __name__ == '__main__':
     ig = InputGather(mw=mw, call_with_input=test_input,
                      title="InputGather Selftest",
                      entry_label="Please Enter move")
-    
+
     mw.mainloop()
 

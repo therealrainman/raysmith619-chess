@@ -21,7 +21,7 @@ from chess_move import ChessMove
 from chess_move_notation import ChessMoveNotation
 from chessboard_display import ChessboardDisplay
 from chessboard_print import ChessboardPrint
-    
+
 moves = """
 1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O
 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7
@@ -38,8 +38,8 @@ Nc3+ 41.Kc1 Rc2# 0-1
 step_through = True        # wait till user commands
 xs = True
 update_as_loaded = True     # Display board change as game loaded
-    
-quit_on_fail = True         # Quit on first fail    
+
+quit_on_fail = True         # Quit on first fail
 
 # To support display_board access
 cb = None
@@ -66,7 +66,7 @@ def display_board(desc=None, new_display=False):
         default: False - update current display
     """
     global cb, cbd, cbp
-    
+
     if desc is None:
         desc = ""
     display_options = "visual_s"
@@ -76,7 +76,7 @@ def display_board(desc=None, new_display=False):
     if new_display:
         cb = cb.copy()
         cbd = ChessboardDisplay(cb)
-        mw2 = tk.Toplevel()     # Subsequent window                
+        mw2 = tk.Toplevel()     # Subsequent window
         cbd = ChessboardDisplay(cb, mw=mw2)
     cbd.display_board(title=desc)
     cbd.update()
@@ -106,7 +106,7 @@ args = parser.parse_args()             # or die "Illegal options"
 file = args.file
 moves = args.moves
 quit_on_fail = args.quit_on_fail
-    
+
 mw = tk.Tk()
 cb = Chessboard()
 move_specs = ChessMoveNotation.game_to_specs(moves)
@@ -127,7 +127,7 @@ def get_move_desc(cm):
     """
     if cm.board.get_prev_move() is None:
         return "Begin Game"
-    
+
     move_spec = cm.spec
     move_no = cm.move_no
     to_move = cm.to_move
@@ -146,28 +146,28 @@ def get_next_move():
             else
         2. move spec list if any
     :returns: ChessMove in parsed state, ready to make_move
-    """    
+    """
     if (cm := cb.move_redo()) is not None:  # Use redo, if any pending
         return cm
-    
+
     if len(move_spec_list) == 0:
         return None
-    
+
     move_spec = move_spec_list.pop(0)
-        
+
     cm = ChessMove(cb)
     if cm.decode(move_spec):
         SlTrace.lg(f"spec error:{cm.err}")
         return None
     return cm
-        
+
 def do_move():
     """ Do preparation for next move
     """
     cm = get_next_move()
     if cm is None:
         return None
-    
+
     cm.make_move()
     return cm
 
@@ -203,16 +203,16 @@ def display_cmd_proc(input):
     else:
         SlTrace.lg(f"Unrecognized cmd:{input}")
         return None
-    
+
     if cm is not None:
         desc = get_move_desc(cm)
         display_board(desc=desc)
 
 
-cbd.set_cmd(display_cmd_proc)     
+cbd.set_cmd(display_cmd_proc)
 cbd.update()
-            
-mw.mainloop()     
+
+mw.mainloop()
 
 err_count = cb.get_err_count()
 if err_count > 0:

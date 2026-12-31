@@ -12,7 +12,7 @@ class ChessGameDataSource:
     database or similar.
     """
     columns = ["Index", "white", "black", "date", "result"]
-    
+
     def __init__(self, game_file_name, columns=None):
         """ Setup file game access
         :game_file_name: game file path
@@ -24,24 +24,24 @@ class ChessGameDataSource:
         """
         try:
             game_file = open(game_file_name, 'r')
-            
+
         except IOError:
             wx.LogError("Cannot open file '%s'." % game_file_name)
             return
-        
+
         pgn_text = game_file.read()
 
         pgn_games = pgn.loads(pgn_text) # Returns a list of PGNGame
         self.game_selections = []
         self.games_by_selection = {}     # Unique selections ???
-        
+
         max_g = 10000
-        
+
         for game_index, pgn_game in enumerate(pgn_games):
             n = game_index + 1
             self.game_selections.append((n, pgn_game))
 
-        
+
     def GetColumnHeaders(self):
         return self.columns
 
@@ -64,15 +64,15 @@ class ChessGameDataSource:
                     item_l.append(getattr(row_game, column))
                 else:
                     item_l.append("???")
-        item_l.append(row_game)            
+        item_l.append(row_game)
         return tuple(item_l)
 
     def UpdateCache(self, start, end):
         pass
-    
+
 if __name__ == '__main__':
     import os
-    
+
     os.chdir(os.path.dirname(__file__))
     game_file = '../games/fischer.pgn'
     SlTrace.lg(f"game_file:{os.path.abspath(game_file)}")

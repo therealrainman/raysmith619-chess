@@ -18,14 +18,14 @@ im_size_y = im_size_x
 class ChessPieceImages:
     name2ch_d = {"king":"k", "queen":"q", "rook":"r", "bishop":"b",
                "knight":"n", "pawn":"p"}
-               
+
     def __init__(self, pieces_dir=pieces_dir, im_size_x=im_size_x, im_size_y=im_size_y):
         """
         Store display images as bitmaps
         Store instances of bitmaps
         so they do not get garbage collected to early
         """
-            
+
         self.base_bitmaps = {}       # base bitmaps
         self.bitmap_dict = {}        # bitmaps by piece K=white king, q=black queen
         self.pieces_dir = pieces_dir
@@ -40,7 +40,7 @@ class ChessPieceImages:
             base_file = os.path.basename(image_file)
             if not os.path.isfile(image_file):
                 continue
-            
+
             #SlTrace.lg(image_file, "chess_images")
             wx.Image.AddHandler(wx.PNGHandler())
             img = wx.Image(image_file, wx.BITMAP_TYPE_ANY)
@@ -54,12 +54,12 @@ class ChessPieceImages:
                 #SlTrace.lg(f"ChessPieceImages.name2ch_d:{ChessPieceImages.name2ch_d}", "chess_images")
                 piece_ch = ChessPieceImages.name2ch_d[piece_name]
                 if color == "white":
-                    piece_ch = piece_ch.upper()                
+                    piece_ch = piece_ch.upper()
             else:
                 err = f"piece file name {base_file} not r'(black|white)-(whitespace+)' - use filename"
                 SlTrace.lg(err)
                 piece_ch = base_file
-                
+
             #image = image.resize((im_size_x, im_size_y))
             self.base_bitmaps[piece_ch] = bitmap
             self.bitmap_dict[piece_ch] = bitmap        # So image does not get lost
@@ -69,13 +69,13 @@ class ChessPieceImages:
         :returns list of pieces (rnbqkpRNBQKP)
         """
         return self.bitmap_dict.keys()
-            
+
     def get_bitmap_dict(self):
         """ Returns dictionary of bitmaps by piece_ch e.g. K - white king
         :returns: dictionary of photo bitmaps by piece_ch
         """
         return self.bitmap_dict
-    
+
     def get_piece_bitmap(self, piece, width=None, height=None):
         """ Get bitmap of piece (rnbkqpRNBKQP)
         :piece: rnbkqpRNBKQP
@@ -98,7 +98,7 @@ class ChessPieceImages:
         image = image.Scale(int(width), int(height), wx.IMAGE_QUALITY_HIGH)
         result = wx.Bitmap(image)
         return result
-    
+
 if __name__ == '__main__':
 
     class CanvasFrame(wx.Frame):
@@ -125,7 +125,7 @@ if __name__ == '__main__':
 
         def OnPaint(self, e):
             global color_idx
-            
+
             size=self.GetClientSize()
             cv_w = size.width
             cv_h = size.height
@@ -137,8 +137,8 @@ if __name__ == '__main__':
 
             y_min = int(cv_h*.1)
             y_max = int(cv_h*.9)
-            
-                
+
+
             n_per_row = 4
             im_x_start = im_size_x//5
             im_y_start = 0
@@ -158,9 +158,9 @@ if __name__ == '__main__':
                 else:
                     im_x = im_x_start
                     im_y += im_size_y
-            
-            
-    
+
+
+
     SlTrace.clearFlags()
     app = wx.App()
     # Create main window

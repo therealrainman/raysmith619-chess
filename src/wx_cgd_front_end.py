@@ -1,6 +1,6 @@
 #wx_cgd_front_end.py    06Aug2026  crs, remove cgd graphics_braille
 #                       10Apr2025  crs, Adapted from cgd_front_end.py
-# 
+#
 #
 """
 ChessGameDisplay support using wxPython
@@ -10,7 +10,7 @@ import wx
 import sys
 from math import sqrt
 from datetime import datetime
-import time 
+import time
 
 from graphics_braille.wx_stuff import *
 from graphics_braille.select_trace import SlTrace
@@ -83,8 +83,8 @@ class CgdFrontEnd:
 
     def is_silent(self):
         return self._silent
-    
-        
+
+
     def set_silent(self, val=True):
         """ Set / Clear silent
         :val: value to set
@@ -193,7 +193,7 @@ class CgdFrontEnd:
         """ Mouse motion in  window
         """
         if not self.is_enable_mouse():
-            return      # Ignore mouse motion 
+            return      # Ignore mouse motion
 
         if self.motion_level > 1:
             SlTrace.lg("Motion Recursion: motion_level({self.motion_Level} > 1")
@@ -207,7 +207,7 @@ class CgdFrontEnd:
         SlTrace.lg(f"motion x={x} y={y}", "aud_motion")
         quiet = self._drawing   # move quietly if drawing
         self.move_to(x,y, quiet=quiet)
-        #self.pos_x = x 
+        #self.pos_x = x
         #self.pos_y = y
         #self.pos_check()
         self.motion_level -= 1
@@ -226,7 +226,7 @@ class CgdFrontEnd:
         :keysym: Symbolic key value/string
         """
         self.cgd.on_key_down(event)
-        
+
     """
     keyboard commands
     """
@@ -257,7 +257,7 @@ class CgdFrontEnd:
 
     def key_escape(self):
         SlTrace.lg("Escape pressed")
-        #self._multi_key_progress = False    # Stop multi key processing   
+        #self._multi_key_progress = False    # Stop multi key processing
         self.key_flush(keysym="Escape")
 
 
@@ -326,8 +326,8 @@ class CgdFrontEnd:
         :returns: menu cmd, if none - None
         """
         return self.menus.get_menu_cmd(menu_sc, mi_sc)
-    
-     
+
+
     def file_direct_call(self, short_cut):
         """ Short-cut call direct to option
         :short_cut: one letter option for call 
@@ -404,23 +404,23 @@ class CgdFrontEnd:
         """
         self.cgd.update(full=full)
 
-    """ Menus """    
+    """ Menus """
     def cmd_file_open(self, e=None):
         """Select chess game files and load the game
         game files are text files of Portable Game Notation (PGN).
         see: https://www.chess.com/terms/chess-pgn
         """
         self.cgd.cmd_file_open()
-                    
+
     def cmd_file_save(self, e=None):
         self.cgd.cmd_file_save()
-        
+
     def cmd_file_log_file(self, e=None):
         self.cgd.cmd_file_log_file()
-    
+
     def cmd_file_properties_file(self, e=None):
         self.cmd_file_properties_file()
-    
+
     def cmd_file_exit(self, e=None):
         self.cgd.cmd_file_exit()
 
@@ -429,7 +429,7 @@ class CgdFrontEnd:
         """
         self.cgd.exit(rc)
 
-    """ Scanning files """        
+    """ Scanning files """
 
     def cmd_scan_help(self, _=None):
         """ Help for Alt-s commands
@@ -444,42 +444,42 @@ class CgdFrontEnd:
     def cmd_setting_game_end(self, _=None):
         self.cgd.cmd_setting_game_end()
 
-        
+
     """ Settings """
     def cmd_settings_window(self,_=None):
         self.cgd.cmd_settings_window()
-        
+
     def cmd_setting_print_bd(self,_=None):
         self.cgd.cmd_setting_print_bd()
-        
+
     def cmd_setting_print_bd_no(self,_=None):
         self.cgd.cmd_setting_print_bd_no()
-        
+
     def setting_cmd_print_fend(self,_=None):
         self.cgd.cmd_setting__print_fend()
-            
+
     def cmd_setting_print_fen_no(self,_=None):
         self.cgd.cmd_setting_print_fen_no()
-            
+
     def cmd_setting_move_display(self,_=None):
         self.cgd.cmd_setting_move_display()
-       
+
     def cmd_setting_move_display_no(self,_=None):
         self.cgd.cmd_setting_move_display_no()
-            
+
     def cmd_setting_final_position_display(self,_=None):
         self.cgd.cmd_setting_final_position_display()
-            
+
     def cmd_setting_final_position_display_no(self,_=None):
         self.cgd.cmd_setting_final_position_display_no()
 
-            
+
     def cmd_setting_loop_interval(self,_=None):
         self.cgd.cmd_setting_loop_interval()
-            
+
     def cmd_setting_stop_on_error(self,_=None):
         self.cgd.cmd_setting_stop_on_error()
-            
+
     def cmd_setting_no_stop_on_error(self,_=None):
         self.cgd.cmd_setting_no_stop_on_error()
 
@@ -498,28 +498,28 @@ class CgdFrontEnd:
         """ Help - list command (Alt-m) commands
         """
         self.menus.cmd_game_help()  # *** placed in menus
-        
+
     def cmd_new_window(self,_=None):
         self.cgd.cmd_new_window()
-        
+
     def cmd_enter_fen(self,_=None):
         self.cgd.cmd_enter_fen()
-        
+
     def cmd_goto_move(self,_=None):
         self.cgd.cmd_goto_move()
-        
+
     def cmd_print_fen(self,_=None):
         self.cgd.cmd_print_fen()
-        
+
     def cmd_print_game(self,_=None):
         self.cgd.cmd_print_game()
-        
+
     """ 
     Enter Moves
     """
     def cmd_enter_moves_help(self,_=None):
         self.cgd.cmd_enter_moves_help()
-        
+
     def cmd_enter_moves(self,_=None):
         self.cgd.cmd_enter_moves()
 
@@ -537,17 +537,17 @@ class CgdFrontEnd:
         self.tcw = TraceControlWindow()
 
 
-    
+
     """ 
     End of menu commands
     """
-    
+
     """ 
     Button commands
     """
     def cmd_btn_move(self, e=None):
         self.cgd.cmd_btn_move()
-    
+
     def cmd_btn_unmove(self, e=None):
         self.cgd.cmd_btn_unmove()
 
@@ -602,15 +602,15 @@ if __name__ == '__main__':
     '''
     from wx_chess_game_display import ChessGameDisplay
     from wx_cgd_menus import CgdMenus
-                  
+
     app = wx.App()
     frame = wx.Frame(None)
     ccs = None
     cbs = ChessboardStack()
     cgd = ChessGameDisplay(ccs, cbs, parent=frame)
-   
+
     fte = CgdFrontEnd(cgd)
     menus = CgdMenus(fte, frame=frame)
     ###fte.do_key_str("c;g")
-    
+
     app.MainLoop()

@@ -15,7 +15,7 @@ class ChessboardDisplayPrint:
 
     def display_board(self, mw=None, include_pieces=True):
         """ Display board
-        """    
+        """
 
     def display_pieces(self, piece_squares=None):
         """ Display pieces
@@ -26,4 +26,3 @@ class ChessboardDisplayPrint:
             piece_squares = self.board.get_board_pieces()
         for ps in piece_squares:
             self.display_piece_square(ps)
-    

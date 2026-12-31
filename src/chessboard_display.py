@@ -5,7 +5,7 @@ wxPython, with its better supporting screen readers
 for the blind
 """
 import re
-        
+
 import tkinter.filedialog
 import tkinter as tk
 
@@ -39,7 +39,7 @@ class ChessboardDisplay:
         """
         cls.base_display_id = 0
         cls.display_d = {}
-        
+
     @classmethod
     def get_display(cls, did):
         """Get display
@@ -50,7 +50,7 @@ class ChessboardDisplay:
             did = int(did)
         if did in cls.display_d:
             return cls.display_d[did]
-        
+
         return None
 
     """ Setup the piece images, currently size fixed
@@ -74,7 +74,7 @@ class ChessboardDisplay:
         :mw: basis window
         :from_display: basis chessboard display window
         """
-        
+
         ChessboardDisplay.base_display_id += 1    # ids: 1..
         self.display_id = self.base_display_id
         ChessboardDisplay.display_d[self.display_id] = self
@@ -115,18 +115,18 @@ class ChessboardDisplay:
         self.mw.bind('<KeyPress>', self.on_key_press)
         self.on_cmd = None          # To hold user display command processor
         self.do_moves_cmd = None    # To hold user moves cmd
-        self.loop_interval = 250    # game move display interval (msec)     
+        self.loop_interval = 250    # game move display interval (msec)
         self.sel_short_desc = None  # Set if game selected
         self.sel_game = None        # Set if game selected
         self.is_scanning = False     # True = Scanning files in progress
         self.is_scanning_paused = False  # True, scanning is pause
         self.is_display_fen = True  # True - display FEN
         self.is_legal_move_ck = True    # True - check for legal move as early as possible
-        self.setup_menus()        
+        self.setup_menus()
         self.squares_bounds = []         # square bounds array [ic][ir]
         border_size = self.sq_size//2
         x_left = border_size
-        y_top = border_size        
+        y_top = border_size
         board = self.cbs.get_bd()
         y_bot = y_top + board.nsqy*self.sq_size   # y increases downward
         # Example: canvas.create_rectangle(ul_cx1,ul_cy1, lr_cx2,lr_cy2, ...)
@@ -135,7 +135,7 @@ class ChessboardDisplay:
             for ir in range(board.nsqy): # index row bottom to top
                 ul_cx1 = x_left + ic*self.sq_size
                 ul_cy1 = y_bot - (ir+1)*self.sq_size
-                lr_cx2 = ul_cx1 + self.sq_size 
+                lr_cx2 = ul_cx1 + self.sq_size
                 lr_cy2 = ul_cy1 + self.sq_size
                 sq_color = self.dark_sq if (ic+ir)%2==0 else self.light_sq
                 self.canvas.create_rectangle(ul_cx1, ul_cy1, lr_cx2, lr_cy2, fill=sq_color)
@@ -165,12 +165,12 @@ class ChessboardDisplay:
         """ Setup errors directory
         :errors_dir:
         """
-        self.err_count = 0          # Count of errors      
-        self.err_first = None       # first error, if any   
+        self.err_count = 0          # Count of errors
+        self.err_first = None       # first error, if any
         self.err_first_move_no = 0  # first error move no
         directory = errors_dir
         self.errors_dir = errors_dir
-        
+
         if not os.path.exists(directory):
             try:
                 os.mkdir(directory)
@@ -178,7 +178,7 @@ class ChessboardDisplay:
                 raise TraceError("Can't create errors directory %s"
                                      % directory)
                 sys.exit(1)
-        
+
             print("Error games Directory %s  created\n"
                   % os.path.abspath(directory))
 
@@ -190,23 +190,23 @@ class ChessboardDisplay:
         Only send if on_cmd is set.
         """
         return      # DROPPED in favor of adding id to each command
-    
+
         if self.on_cmd is not None:
             self.display_dispatch(input=f"we {self.display_id}")
-    
+
     """ Setup keyboard/button commands
     """
-    
+
     def print_fen_cmd(self):
         """ print FEN for current game state
         """
         self.display_dispatch(input="e")
-        
+
     def move_cmd(self):
         """ Make move
         """
         self.display_dispatch(input="n")
-        
+
     def unmove_cmd(self):
         """ Unmakeake move
         """
@@ -243,7 +243,7 @@ class ChessboardDisplay:
         """
         self.is_looping = False
         self.is_scanning = False
-        
+
     def loop_call(self):
         """ Function to call users looping function
         """
@@ -251,12 +251,12 @@ class ChessboardDisplay:
             self.loop_fun()
         if self.is_looping:
             self.after_no_arg(self.loop_interval, self.loop_call)
-        
+
     def restart_cmd(self):
         """ Restart game
         """
         self.display_dispatch(input="t")
-                
+
     def set_cmd(self, on_cmd):
         """ Setup cmd link
         :on_cmd: cmd(input) cmd
@@ -266,7 +266,7 @@ class ChessboardDisplay:
         self.on_cmd = on_cmd
         return old_cmd
 
-    
+
     """
     Capture std keyboard key presses
     and redirect they to input
@@ -295,7 +295,7 @@ class ChessboardDisplay:
         board_frame.pack(side=tk.TOP, expand=tk.Y, fill=tk.BOTH)
         board_squares_frame = tk.Frame(board_frame)
         board_squares_frame.pack(side=tk.TOP, expand=tk.Y, fill=tk.BOTH)
-        
+
         bd_width=self.sq_size*board.nsqx + 2*border_thickness
         bd_height=self.sq_size*board.nsqy + 2*border_thickness
         canvas = tk.Canvas(board_squares_frame, width=bd_width, height=bd_height)
@@ -311,7 +311,7 @@ class ChessboardDisplay:
         """
         while True:
             self.mw.update()
-            
+
     def after(self, int_ms=0, cmd=None, arg=None):
         """ Call cmd after interval
         :int_ms: after this interval in msec
@@ -319,8 +319,8 @@ class ChessboardDisplay:
         :cmd: function to call
         :arg: argument to cmd
         """
-        self.mw.after(int_ms, cmd, arg)    
-            
+        self.mw.after(int_ms, cmd, arg)
+
     def after_no_arg(self, int_ms=0, cmd=None):
         """ Call cmd after interval with no arg
         :int_ms: after this interval in msec
@@ -328,13 +328,13 @@ class ChessboardDisplay:
         :cmd: function to call
         :arg: argument to cmd
         """
-        self.mw.after(int_ms, cmd)    
-    
+        self.mw.after(int_ms, cmd)
+
     def update(self):
         """ Do update, allowing graphics to update
         """
         self.mw.update()
-            
+
     def display_board(self, title=None,
                       include_pieces=True):
         self.mw.update()
@@ -346,7 +346,7 @@ class ChessboardDisplay:
         if title is None:
             title = self.title
         self.title = title
-        self.include_pieces = include_pieces    
+        self.include_pieces = include_pieces
         if title is None:
             title = self.title
         if self.err_count > 0:
@@ -355,7 +355,7 @@ class ChessboardDisplay:
         if include_pieces:
             self.display_pieces()
         self.mw.update()            # Make visible
-    
+
     def get_geo_whxy(self):
         """ Obtain geometry of display window
         :returns: list of width,height,x-offset,y-offset ints in pixels
@@ -364,7 +364,7 @@ class ChessboardDisplay:
         geo_whxy_ints = [int(vs) for vs in geo_whxy]
         return geo_whxy_ints
 
-        
+
     def err_add(self, msg=None):
         """ Set and Count errors
         :msg: count as error if msg != ""
@@ -373,7 +373,7 @@ class ChessboardDisplay:
         """
         if msg is None:
             msg = self.err
-            
+
         if msg is not None and msg != "":
             self.err = msg
             self.err_count += 1
@@ -382,7 +382,7 @@ class ChessboardDisplay:
                 self.err_first_desc = self.sel_short_desc
                 self.err_first_game = self.sel_game
                 self.err_first = msg
-        return msg    
+        return msg
 
     def error_show(self, desc=None):
         """ Show error
@@ -392,8 +392,8 @@ class ChessboardDisplay:
         self.save_error_game(desc)
         if self.is_scanning:
             self.scan_force_next_game()
-        SlTrace.lg("Continuing")    
-        
+        SlTrace.lg("Continuing")
+
     def setup_ctl(self, ctl_frame):
         """ Setup control buttons
         :ctl_frame: control Frame
@@ -401,7 +401,7 @@ class ChessboardDisplay:
         button = tk.Button(ctl_frame, text="Move", command=self.move_cmd,
                         fg="green", bg="light gray")
         button.pack(side=tk.LEFT)
-        
+
         button = tk.Button(ctl_frame, text="UnMove", command=self.unmove_cmd,
                         fg="red", bg="light gray")
         button.pack(side=tk.LEFT)
@@ -417,8 +417,8 @@ class ChessboardDisplay:
         button = tk.Button(ctl_frame, text="Restart", command=self.restart_cmd,
                         fg="black", bg="light gray")
         button.pack(side=tk.RIGHT)
-        
-        
+
+
     def setup_menus(self):
         """ Setup menus
         """
@@ -439,11 +439,11 @@ class ChessboardDisplay:
         filemenu.add_separator()
         filemenu.add_command(label="Exit", command=self.pgmExit)
         menubar.add_cascade(label="File", menu=filemenu)
-        
+
         game_menu = tk.Menu(menubar, tearoff=0)
         game_menu.add_command(label="Files", command=self.scan_files_cmd)
         menubar.add_cascade(label="Scanning", menu=game_menu)
-        
+
         self.setting_menu = tk.Menu(menubar, tearoff=0)
         self.setting_printing_boards_idx = 0
         self.setting_menu.add_command(label="Don't print boards", command=self.printing_board_cmd)
@@ -451,7 +451,7 @@ class ChessboardDisplay:
         self.setting_menu.add_command(label="Don't print FEN", command=self.printing_fen_cmd)
         self.setting_menu.add_command(label="Loop_interval", command=self.loop_interval_cmd)
         menubar.add_cascade(label="Settings", menu=self.setting_menu)
-        
+
         game_menu = tk.Menu(menubar, tearoff=0)
 
         game_menu.add_command(label="New Window", command=self.new_window_cmd)
@@ -460,11 +460,11 @@ class ChessboardDisplay:
         game_menu.add_command(label="Print FEN", command=self.print_fen_cmd)
         game_menu.add_command(label="Print Game", command=self.print_game_cmd)
         menubar.add_cascade(label="Game", menu=game_menu)
-        
+
         moves_menu = tk.Menu(menubar, tearoff=0)
         moves_menu.add_command(label="Enter moves", command=self.enter_moves_cmd)
         menubar.add_cascade(label="Enter Moves", menu=moves_menu)
-        
+
         self.mw.bind( '<Configure>', self.win_size_event)
 
     def change_menu_label(self, menu, index, new_label):
@@ -492,7 +492,7 @@ class ChessboardDisplay:
         """ Set/change loop interval
         """
         from gr_input import gr_input
-        
+
         interval = self.loop_interval
         new_val_str = gr_input("Loop interval(msec)", default=str(interval))
         print(f"{new_val_str = }")
@@ -519,13 +519,13 @@ class ChessboardDisplay:
         """ Create new independant window with current game state
         """
         self.buttonClick("w")
-        
+
     def enter_fen_cmd(self):
         """ Setup board, using FEN string,
         with optional following move sequence
         """
         self.fen_frame =  tk.Frame(self.interactive_frame)
-        self.fen_frame.pack(side=tk.TOP) 
+        self.fen_frame.pack(side=tk.TOP)
         fen_label = tk.Label(self.fen_frame, text="Enter FEN")
         fen_label.pack(side=tk.TOP)
         self.fen_entry = tk.Entry(self.fen_frame, width=60)
@@ -533,7 +533,7 @@ class ChessboardDisplay:
         ok_button = tk.Button(self.fen_frame, text="OK", command=self.get_fen_str)
         self.fen_entry.bind("<Return>", self.get_fen_str)
         ok_button.pack()
-    
+
     def move_validate(self, spec):
         """ Move validate, returns adjusted move specification
         :spec: entered specification
@@ -557,14 +557,14 @@ class ChessboardDisplay:
         '''
         spec_new = spec
         return f"enter_moves {spec_new}"
-    
+
     def enter_moves_cmd(self):
         """ Provide move entering,
         """
         if self.on_cmd is None:
             SlTrace.lg("Need to call set_moves_cmd before doing do_moves")
             return
-        
+
         w,h,x,y = self.get_geo_whxy()
         x0 = int(x + w/2)
         y0 = y + 10
@@ -576,13 +576,13 @@ class ChessboardDisplay:
         if self.do_moves_cmd is None:
             SlTrace.lg("Need to call set_moves_cmd before doing do_moves")
             return
-        
+
         ig = InputGather(mw=self.mw, call_with_input=self.do_moves_cmd,
                         validate=self.move_validate,
                         title="Enter Moves",
                        entry_label="Move(s)",
                         display_id=self.display_id)
-        
+
 
     move_index = 0        # move index from selection
     def goto_move_cmd(self):
@@ -591,7 +591,7 @@ class ChessboardDisplay:
         game = self.sel_game
         if game is None:
             return
-        
+
         move_descs = []     # Descs <#>  <white spec> OR <... black spec>
         moves = game.moves
         move_pairs = [(i,j) for i,j in zip(moves[::2], moves[1::2])]
@@ -602,7 +602,7 @@ class ChessboardDisplay:
             move_desc = f"{move_no}: {move_pair[0]}"
             move_descs.append(move_desc)
             move_desc = f"{move_no}:   ...  {move_pair[1]}"
-            move_descs.append(move_desc)    
+            move_descs.append(move_desc)
         input_win = tk.Toplevel(self.mw)
         win_variable = tk.StringVar(input_win, move_descs[-1])
         def ok_cmd():
@@ -611,7 +611,7 @@ class ChessboardDisplay:
             move_index = move_descs.index(sel_text)
             input_win.destroy()                    # cleanup
             input_win.quit()
-            
+
         g_sel = tk.OptionMenu(input_win, win_variable, *move_descs)
         g_sel.pack()
         ok_button = tk.Button(input_win,text="OK", command=ok_cmd)
@@ -619,9 +619,9 @@ class ChessboardDisplay:
         input_win.mainloop()                   # Loop till quit
         self.mw.after(0, self.on_cmd,
                       f"goto_move_idx {move_index}")
-        
 
-    
+
+
     def print_game_cmd(self):
         """ list game info
         """
@@ -634,19 +634,19 @@ class ChessboardDisplay:
         """
         if game is None:
             return
-        
+
         if desc is not None:
             SlTrace.lg(desc)
         game_str = pgn.dumps(game)
         SlTrace.lg(game_str)
-                 
+
     def win_size_event(self, e):
         pass
-    
+
     def pgmExit(self):
         code = 0
-        sys.exit(code) 
-        
+        sys.exit(code)
+
     def file_open(self):
         """Select chess game files and load the game
         game files are text files of Portable Game Notation (PGN).
@@ -659,15 +659,15 @@ class ChessboardDisplay:
         if game_file is None:
             SlTrace.lg("file_open - filedialog - No file")
             return
-        
+
         pgn_text = game_file.read()
 
         pgn_games = pgn.loads(pgn_text) # Returns a list of PGNGame
         game_selections = []
         games_by_selection = {}     # Unique selections ???
-        
+
         max_g = 1000
-        
+
         for game_index, pgn_game in enumerate(pgn_games):
             n = game_index + 1
             if game_index >= max_g:
@@ -675,7 +675,7 @@ class ChessboardDisplay:
             SlTrace.lg(f"{game_index+1}:\n{pgn.dumps(pgn_game)}\n", "display")
             short_desc = (f"{n}: {pgn_game.white} vs. {pgn_game.black}"
                         f" {pgn_game.event} {pgn_game.date}")
-            game_selections.append(short_desc) 
+            game_selections.append(short_desc)
             games_by_selection[short_desc] = pgn_game
         input_win = tk.Toplevel(self.mw)
         win_variable = tk.StringVar(input_win, game_selections[0])
@@ -685,12 +685,12 @@ class ChessboardDisplay:
             entry_text = win_variable.get()
             input_win.destroy()                    # cleanup
             input_win.quit()
-            
+
         g_sel = tk.OptionMenu(input_win, win_variable, *game_selections,
                               command=ok_cmd)
         g_sel.pack()
         input_win.mainloop()                   # Loop till quit
-        
+
         sel_short_desc = entry_text
         sel_game = games_by_selection[sel_short_desc]
         SlTrace.lg(f"{sel_short_desc} {sel_game = }")
@@ -709,7 +709,7 @@ class ChessboardDisplay:
         if game is None:
             SlTrace.lg("No sel_game stored")
             return
-                        
+
         file_base = (f"error_{SlTrace.getTs()}"
                      +f"_{self.scan_nfile}_{self.scan_ngame}.pgn")
         file_name = os.path.join(self.errors_dir, file_base)
@@ -718,7 +718,7 @@ class ChessboardDisplay:
             print(file_text, file=f)
             if desc is not None:
                 print(f"\n {desc}", file=f) # '{' comments make too long move specs for go_to display
-        
+
     def scan_files_cmd(self):
         """ Scan chess files in games directory
         """
@@ -726,7 +726,7 @@ class ChessboardDisplay:
         if not directory_path:
             SlTrace.lg("Directory not selected")
             return
-        
+
         self.games_dir = directory_path
         self.is_scanning = True     # Scanning files in progress
         self.scan_loops = 0         # Keep count
@@ -736,7 +736,7 @@ class ChessboardDisplay:
         """ Force next move to go to next game
         """
         self.scan_is_force_next_game = True
-        
+
     def scan_files_start(self):
         """ Start files scan
         :games_dir: directory of games pgn files
@@ -746,7 +746,7 @@ class ChessboardDisplay:
             if self.scan_loops > self.scan_max_loops:
                 SlTrace.lg(f"Stopping at {self.scan_loops = }")
                 return
-        
+
         self.scan_moves_iter = None # Iterate through game moves
         self.scan_games_iter = None # Iterate through file games
         # Iterate through dir files
@@ -770,20 +770,20 @@ class ChessboardDisplay:
         if move_interval is not None:
             self.loop_interval = move_interval
         self.after_no_arg(0, self.scan_do_move)
-            
+
     def scan_do_move(self):
         """ Continue game moves scan
         """
         if not self.is_scanning:
             return      # Scanning is over
-    
-        move = self.scan_get_move()            
+
+        move = self.scan_get_move()
         if move is None:
             self.after_no_arg(0, self.scan_files_start)  # start over
             return
-        
+
         self.scan_call(move)
-            
+
     def scan_call(self, move):
         """ Function to call users scan looping function
         We use the looping function
@@ -803,9 +803,9 @@ class ChessboardDisplay:
             move = pgngame.moves[move_index]
             move_index += 1
             yield move
-        
+
         return None
-        
+
     def scan_get_move(self):
         """ Get next move from scanning
         :returns: move, None if at end of scanning list
@@ -817,9 +817,9 @@ class ChessboardDisplay:
                     move = next(self.scan_moves_iter)
                     if self.scan_is_force_next_game:
                         raise StopIteration()   # force end of game
-                    
+
                     return move
-                
+
             except StopIteration:
                 pass        # End of this game's moves
                 self.scan_is_force_next_game = False
@@ -827,11 +827,11 @@ class ChessboardDisplay:
             # Get next game.
             if (game := self.scan_get_game()) is None:
                 return None                 # No more games
-            
+
             # Check if a desired game.
             if not self.scan_is_wanted_game(game):
                 continue
-            
+
             self.scan_ngame += 1
             # Update with new game info
             self.scan_moves_iter = self.scan_moves_iterator(game)
@@ -841,7 +841,7 @@ class ChessboardDisplay:
             self.sel_short_desc = short_desc
             self.display_dispatch("scan_new_game")
         return move
- 
+
     def scan_get_game(self):
         """ Get next game, None if no more
         :returns: PgnGame, else None if nomore games
@@ -856,10 +856,10 @@ class ChessboardDisplay:
                     game = next(self.scan_games_iter)
                 except StopIteration:
                     game = None
-            if game is None:    
+            if game is None:
                 if (file := self.scan_get_file()) is None:
                     return None
-        
+
                 self.scan_nfile += 1
                 SlTrace.lg(f"\nFile {self.scan_nfile:2}: {file}")
                 self.scan_file_name = file
@@ -869,7 +869,7 @@ class ChessboardDisplay:
                     self.scan_games_iter = iter(pgn_games)
             else:
                 return game
- 
+
     def scan_get_file(self):
         """ Get next file, None if no more
         :returns: file_path, else None if nomore files
@@ -879,9 +879,9 @@ class ChessboardDisplay:
             file = next(self.scan_files_iter)
         except StopIteration:
             return None
-        
+
         return file
-        
+
     def scan_next_game(self):
         """ Do next game
         """
@@ -892,7 +892,7 @@ class ChessboardDisplay:
         """
         self.is_scanning = False
         self.is_scanning_paused = True
-                
+
     def scan_dir_iter(self, games_dir):
         """ Iterate over directory, yielding next file path
         each time
@@ -905,9 +905,9 @@ class ChessboardDisplay:
                 # print path name of selected files
                 file_path = os.path.join(games_dir, file)
                 yield file_path
-            
+
         return None
-    
+
 
     def file_save(self):
         raise Exception("Not yet implemented")
@@ -917,7 +917,7 @@ class ChessboardDisplay:
 
     def move_control(self):
         raise Exception("Not yet implemented")
-                        
+
     def display_pieces(self, piece_squares=None, title=None):
         """ Display pieces
         erase all displayed pieces tags="piece_tags"
@@ -941,7 +941,7 @@ class ChessboardDisplay:
         """ Display piece in square
         tag piece items with "piece_tags"
         :ps: piece-square e.g. Ke8 is black King in original square e8
-        """            
+        """
         if match := re.match(r'([KQRBNPkqrbnp])([a-h])([1-8])', ps):
             piece = match.group(1)
             sq_file = match.group(2)
@@ -972,9 +972,9 @@ class ChessboardDisplay:
         bd = self.get_bd()
         if bd is None:
             return 0
-        
+
         return bd.get_move_no()
-        
+
     def mainloop(self):
         """ Primary wait loop
         """
@@ -984,9 +984,9 @@ if __name__ == '__main__':
     from graphics_braille.select_trace import SlTrace
     from chessboard import Chessboard
     from chessboard_print import ChessboardPrint
-    
+
     root =  tk.Tk()
-        
+
     SlTrace.clearFlags()
     pieces_list = [
         'FEN:rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
@@ -997,12 +997,12 @@ if __name__ == '__main__':
     cbds = []
     cBd = None
     cbds.append(cBd)
-    
+
     def test_on_cmd(input):
         SlTrace.lg(f"{input = }")
         if input == "f":    # Read game(s) from file
             return
-            
+
         elif input == 'w':
             cBd.new_window_cmd()
             return
@@ -1013,12 +1013,12 @@ if __name__ == '__main__':
 
     def test_moves_cmd(moves):
         SlTrace.lg(f"{moves = }")
-        
+
     from chessboard_stack import ChessboardStack
-    cbs = ChessboardStack()    
+    cbs = ChessboardStack()
     mw = root   # first time
-    root.title("Main Window")    
-    for pieces in pieces_list: 
+    root.title("Main Window")
+    for pieces in pieces_list:
         cb = Chessboard(pieces=pieces)
         cbs.push_bd(cb)
         cbp = ChessboardPrint(cb)

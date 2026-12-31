@@ -25,11 +25,11 @@ class ChessSettingsFrameTest:
 
         self.settings_frame = chess_settings
         self.settings_frame.Show()
-        
+
         # combination settings
         self.settings_is_shortest_move = False
         self.settings_is_fastest_run = False
-        
+
         self.setup_settings()
 
 
@@ -38,14 +38,14 @@ class ChessSettingsFrameTest:
     Settings with explicit get/set functions
     "Use Shortest Move Interval" :
     """
-    
+
     def get_shortest_move(self):
         return self.settings_is_shortest_move
-    
+
     def set_shortest_move(self, value=True):
         self.settings_is_shortest_move = value
         self.setting_move_interval = 2
-        
+
     def get_fastest_run(self):
         return self.settings_use_fastest_run
 
@@ -70,16 +70,16 @@ class ChessSettingsFrameTest:
             self.setting_is_printing_board = old_setting_is_printing_board
             self.setting_is_printing_fen = old_setting_is_printing_fen
             self.loop_interval = old_loop_interval
-                
+
         return self.settings_use_fastest_run
-    
+
     def setup_settings(self):
         """ Setup run settings
         """
-            
+
         def update_data_fun(name, value):
             SlTrace.lg(f"""data_update_fun("{name}", {value})""")
-        
+
         def update_control_fun(name):
             SlTrace.lg(f"""data_control_fun("{name}")""")
 
@@ -88,9 +88,9 @@ class ChessSettingsFrameTest:
                             size=size,
                             update_data_fun=update_data_fun,
                             update_control_fun=update_control_fun
-                            ) 
+                            )
 
-        
+
         self.chess_settings_frame = ChessSettingsFrame(
             parent=None, title="Chess Settings",)
         self.display_control = DisplayControl()
@@ -130,7 +130,7 @@ class ChessSettingsFrameTest:
             service_obj=self, setting_dict=
                     dict_name_setting)
 
-        
+
 if __name__ == '__main__':
     title = os.path.basename(__file__)
     app = wx.App()
@@ -139,7 +139,7 @@ if __name__ == '__main__':
     size = wx.Size(width, height)
     frame = wx.Frame(None, size=wx.Size(width,height),
                      title=title)
-    
+
     chess_settings_frame = ChessSettingsFrame(frame,
                                 title=title, size=size)
     display_control = DisplayControl(settings_control=
@@ -147,6 +147,6 @@ if __name__ == '__main__':
     chess_settings_frame.setup_display_control(display_control)
     test_win = ChessSettingsFrameTest(
                 chess_settings=chess_settings_frame,
-                title=title) 
+                title=title)
 
-    app.MainLoop()  
+    app.MainLoop()

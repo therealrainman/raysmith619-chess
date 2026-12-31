@@ -8,7 +8,7 @@ from select_trace import SlTrace
 import chessboard as chb
 
 SlTrace.lg("Standard Initial Board Setup")
-cb = chb.Chessboard()   # Standard startup 
+cb = chb.Chessboard()   # Standard startup
 cb_str = cb.board_to_fen_str()
 SlTrace.lg(cb_str)
 if (err:=cb.fen_setup(cb_str)):

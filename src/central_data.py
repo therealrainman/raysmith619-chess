@@ -20,7 +20,7 @@ class CentralData:
 
     def set_cgm(self, cgm):
         self.cgm = cgm
-            
+
     def set_move_index(self, move_index=0, update_display=True, source="cgd"):
         """ Set new move_index
         :move_index: board move index
@@ -36,7 +36,7 @@ class CentralData:
         if update_display:
             self.update_display(source=source)
         return new_index
-        
+
     def set_move_index_relative(self, index_adj=1,
                                 update_display=True, source="cgd"):
         """ Adjust move_index relative to current index
@@ -47,8 +47,8 @@ class CentralData:
         new_index = index_adj + self.get_move_index()
         return self.set_move_index(move_index=new_index,
                                    update_display=update_display,
-                                   source=source) 
-        
+                                   source=source)
+
     def get_move_index(self):
         """ Get centralized move_index
         :returns: centralized move index
@@ -68,7 +68,7 @@ class CentralData:
     def change_display_direction(self, source="cgd"):
         """ Change/Bump move direction display
         """
-        self.cgd.change_display_direction(source=source)    
+        self.cgd.change_display_direction(source=source)
 
     def chess_move(self, source="cgd"):
         """ Do chess move, updating state and notifying all parties
@@ -110,16 +110,16 @@ class CentralData:
         """
         if self.move_index >= len(self.game.moves)-1:
             return True
-        
+
         return False
-            
+
     def restart_game(self, game, source="cgd"):
         """ Restart chess game
         :game: game (PGN) 
         """
         self.game = game
         self.chess_goto_move(0, source=source)
-        
+
     def update_display(self, source="cgd"):
         """ Update all displays
         """

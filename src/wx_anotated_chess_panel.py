@@ -48,12 +48,12 @@ class ArrowHistory:
         """ JUst clear history of arrows
         """
         self.history = []
-                
+
     def change_display_direction(self):
         """ Change/Bump move direction display
         adds to base number
         """
-        self.display_direction_offset += 1  
+        self.display_direction_offset += 1
         if hasattr(self.acp, "cgd"):
             if hasattr(self.acp.cgd, "display_board_count"):
                 if self.acp.cgd and self.acp.cgd.display_board_count > 1:
@@ -79,15 +79,15 @@ class ArrowHistory:
         if disp_num in display_choice_d:
             display_fun = display_choice_d[disp_num]
         else:
-            display_fun = display_choice_d[1] 
+            display_fun = display_choice_d[1]
         SlTrace.lg(f"direction: {disp_num=} {display_fun=}", "acp")
         return display_fun
-        
-                        
+
+
     def md_display(self):
         """ Choose and then make move display
         """
-        display_fun = self.get_display_fun() 
+        display_fun = self.get_display_fun()
         SlTrace.lg(f"direction: {display_fun=}", "acp")
         display_fun()
         self.clear_history()
@@ -96,14 +96,14 @@ class ArrowHistory:
         """"Get current direction move style number
         """
         return self.acp.get_display_move_direction_number()
-        
-    def md_display_long_spike(self):            
+
+    def md_display_long_spike(self):
         dc = wx.PaintDC(self.acp.grid_panel)
-        
+
         for arrow in self.history:
             if arrow.from_sq is None or arrow.to_sq is None:
                 continue  # Ignore as moves
-            
+
             from_center = self.acp.square_center(arrow.from_sq)
             to_center = self.acp.square_center(arrow.to_sq)
             pts = (*from_center, *to_center)
@@ -116,7 +116,7 @@ class ArrowHistory:
             # width is a fraction of square width
             # Add a square to hide the distraction of multiple
             # line beginnings
-            
+
             base_width = self.acp.sq_size/4
             offset = base_width//2
             x_center, y_center = from_center
@@ -133,7 +133,7 @@ class ArrowHistory:
                 pts = (*pstart, *to_center)
                 self.acp.create_line(*pts, fill=arrow.fill, width=arrow.width,
                                  **arrow.kwargs)
-            ir, ic = self.acp.sq_to_row_col(arrow.from_sq)    
+            ir, ic = self.acp.sq_to_row_col(arrow.from_sq)
             sq_color = self.acp.dark_sq if (ic+ir)%2==0 else self.acp.light_sq
             dc.SetPen(wx.Pen(sq_color, style=wx.SOLID))
             dc.SetBrush(wx.Brush(sq_color, wx.SOLID))
@@ -142,7 +142,7 @@ class ArrowHistory:
             start_fill = sq_color
             self.acp.create_rectangle(*start_pts, fill=start_fill)
 
-            
+
         for item in self.acp.items:
             self.acp.add_item(item)
         self.acp.display_pending(dc)
@@ -160,12 +160,12 @@ class ArrowHistory:
             """
             if not test_spot:
                 return
-            
+
             if label_color is None:
                 label_color = color
 
             spot_x, spot_y = spot
-            
+
             oval_off = spot_size//2
             if oval_off < 1:
                 oval_off = 1
@@ -181,23 +181,23 @@ class ArrowHistory:
                 title_pt = (title_pt[0]+len(label)*ch_w, title_pt[1])
                 loc_text = f"({int(spot_x)}, {int(spot_y)})"
                 self.acp.create_text(*title_pt, text=loc_text, fill=label_color)
-                
+
             if include_sqs and self.to_sq is not None:
                 """TBD"""
             SlTrace.lg(f"show_spot({self.int_list(spot)} {label}"
                        f" {self.from_sq} to {self.to_sq})", "acp")
-                
+
     def md_display_arrows_growing(self):
         """ Display direction as a narrow band of > from the from
         sq middle to the middle of the to square, possibly with an increasing
         or decreasing width
-        """            
+        """
         dc = wx.PaintDC(self.acp.grid_panel)
-        
+
         for arrow in self.history:
             if arrow.from_sq is None or arrow.to_sq is None:
                 continue  # Ignore as moves
-            
+
             self.from_sq = arrow.from_sq        # latest - for debugging
             self.to_sq = arrow.to_sq
             from_center = self.acp.square_center(arrow.from_sq)
@@ -228,25 +228,25 @@ class ArrowHistory:
                 #self.acp.Refresh()
                 self.acp.Update()
                 time.sleep(dt_per)
-    
+
     def do_items(self):
-        """ Run over items"""        
+        """ Run over items"""
         dc = wx.PaintDC(self.acp.grid_panel)
         for item in self.acp.items:
             self.acp.add_item(item)
         self.acp.display_pending(dc)
-                
+
     def md_display_arrows_line(self):
         """ Display fixed set of arrows from orig sq to dest squ
         sq middle to the middle of the to square, possibly with an increasing
         or decreasing width
-        """            
+        """
         dc = wx.PaintDC(self.acp.grid_panel)
-        
+
         for arrow in self.history:
             if arrow.from_sq is None or arrow.to_sq is None:
                 continue  # Ignore as moves
-            
+
             self.from_sq = arrow.from_sq        # latest - for debugging
             self.to_sq = arrow.to_sq
             from_center = self.acp.square_center(arrow.from_sq)
@@ -261,7 +261,7 @@ class ArrowHistory:
             shaft_width = int(arrow_sep//8)
             arrow_spots = self.inner_points(from_point=line_start, to_point=to_center,
                 sep=arrow_sep)
-            
+
             for arrow_index, arrow_spot in enumerate(arrow_spots):
                 if arrow_index < len(arrow_spots)-1:
                     arrow_color = "blue"
@@ -272,7 +272,7 @@ class ArrowHistory:
                                 shaft_length=shaft_length,
                                 shaft_width=shaft_width,
                                 arrow_color = arrow_color)
-                
+
         self.do_items()
         '''            
         for item in self.acp.items:
@@ -313,12 +313,12 @@ class ArrowHistory:
         self.show_spot(head_pt, "head_pt")
         if shaft_length is None:
             shaft_length = self.acp.sq_size/4
-            
+
         if head_length is None:
             head_length = shaft_length/2
-            
+
         head_angle_offset_rad = math.radians(point_angle_deg/2)
-        head_top_angle = direction_angle - head_angle_offset_rad 
+        head_top_angle = direction_angle - head_angle_offset_rad
         head_bottom_angle = direction_angle + head_angle_offset_rad
         head_pt_x, head_pt_y = head_pt
         head_top_line_end_x = head_pt_x - math.cos(-head_top_angle)*head_length
@@ -329,17 +329,17 @@ class ArrowHistory:
         head_bottom_line_end_y = head_pt_y + math.sin(-head_bottom_angle)*head_length        # y decreases
         head_bottom_line_end = (head_bottom_line_end_x, head_bottom_line_end_y)
         head_bottom_line_pts = (*head_pt, *head_bottom_line_end)
-        
+
         shaft_end_x = head_pt_x - math.cos(-direction_angle)*shaft_length
         shaft_end_y = head_pt_y + math.sin(-direction_angle)*shaft_length       # y decreases
         shaft_end = (shaft_end_x, shaft_end_y)
         self.show_spot(shaft_end, "shaft end")
         shaft_pts = (*head_pt, *shaft_end)
-         
+
         self.acp.create_line(*self.int_list(head_top_line_pts), fill=arrow_color, width=int(head_line_width))
         self.acp.create_line(*self.int_list(head_bottom_line_pts), fill=arrow_color, width=int(head_line_width))
         self.acp.create_line(*self.int_list(shaft_pts), fill=arrow_color, width=int(shaft_width))
-        
+
 
     def int_list(self, lst):
         """ because wx and others don't like floats
@@ -348,7 +348,7 @@ class ArrowHistory:
         """
         int_list = [int(x) for x in lst ]
         return int_list
-    
+
     def inner_points(self, from_point, to_point, sep,
                      adjust_for_equal=True):
         """ Generate list of separated points between two ends
@@ -386,12 +386,12 @@ class ArrowHistory:
             y = dist*sin_angle
             inner_points.append((start_x+x, start_y+y))
             dist += sep
-        return inner_points    
+        return inner_points
 
 class AnotatedChessPanel(ChessCanvasPanel):
     def __init__(self,
                  parent=None,
-                 **kwargs,       # passed to ChessCanvasPanel -> wx.Frame                 
+                 **kwargs,       # passed to ChessCanvasPanel -> wx.Frame
                 ):
         """ Create new chessboard display
         :parent: Frame parent default: None passed to Frame
@@ -425,12 +425,12 @@ class AnotatedChessPanel(ChessCanvasPanel):
         :num: level default: 1
         """
         self.display_move_direction_number = num
-        
+
     def clear_arrow_history(self):
         """ Clear arrow display
         """
         self.arrow_history.clear_history()
-        
+
     def OnPaint_acp(self, event):
         """ Handle wx.EVT_PAINT
         Do parent's OnPaint then our stuff
@@ -446,13 +446,13 @@ class AnotatedChessPanel(ChessCanvasPanel):
         file, rank = sq[0], sq[1]
         icol = ord(file)-ord('a')
         irow = ord(rank)-ord('1')
-        return irow, icol        
+        return irow, icol
 
     def square_center (self, sq):
         """ Display piece in square
         :sq: piece-square e.g. e8
         returns (x,y) of square center
-        """            
+        """
         sq_file = sq[0]
         sq_rank = sq[1]
         ic = ord(sq_file)-ord('a')
@@ -477,7 +477,7 @@ class AnotatedChessPanel(ChessCanvasPanel):
         if from_sq is None or to_sq is None:
             SlTrace.lg("add_arrow: {from_sq=} {to_sq=} ignored", "acp")
             return
-        
+
         history_element = ArrowElement(from_sq=from_sq, to_sq=to_sq,
                                        kwargs=kwargs)
         self.arrow_history.add(history_element)
@@ -486,24 +486,24 @@ if __name__ == '__main__':
     from graphics_braille.select_trace import SlTrace
     from chessboard import Chessboard
     from wx_chess_canvas_panel import ChessCanvasPanel
-        
+
     SlTrace.clearFlags()
     pieces = ':Kc1Qe1kh7 w'
-    
+
     #pieces_list = pieces_list[0:1]  # TFD - In tkinter version,second board loses images
     #pieces_list *= 2
     cbds = []
     cBd = None
     cbds.append(cBd)
-    
+
     def test_on_cmd(cbd, cmd, *args, **kwargs):
         SlTrace.lg(f"{cmd = } {args = } {kwargs = }")
 
     ccs = None
-    app = wx.App()        
+    app = wx.App()
     width = int(80*8+80*1.3)
     height = int(80*8+80*2.5)
-    frame = wx.Frame(None, size=wx.Size(width,height)) 
+    frame = wx.Frame(None, size=wx.Size(width,height))
     cb = Chessboard(pieces=pieces)
     SlTrace.lg(f"After pieces={pieces}")
     #ccp = ChessCanvasPanel()

@@ -16,10 +16,10 @@ from chess_settings_support import SettingsDisplayBase
 from wx_chess_settings_data_panel import ChessSettingsDataPanel
 from wx_chess_settings_control_panel import ChessSettingsControlPanel
 
-        
+
 class ChessSettingsDisplay(SettingsDisplayBase):
     def __init__(self, parent=None, title=None, size=None,
-                control_prefix="CHESS_SETTINGS_DISPLAY",                 
+                control_prefix="CHESS_SETTINGS_DISPLAY",
                 data_panel_type=ChessSettingsDataPanel,
                 control_panel_type=ChessSettingsControlPanel,
                 update_data_fun=None,
@@ -44,9 +44,9 @@ class ChessSettingsDisplay(SettingsDisplayBase):
         if size is None:
             size = wx.Size(400,400)
         if data_panel_type is None:
-           data_panel_type = ChessSettingsDataPanel 
+           data_panel_type = ChessSettingsDataPanel
         if control_panel_type is None:
-           control_panel_type = ChessSettingsControlPanel 
+           control_panel_type = ChessSettingsControlPanel
         SettingsDisplayBase.__init__(self,
                 parent=parent,
                 title=title,
@@ -59,22 +59,22 @@ class ChessSettingsDisplay(SettingsDisplayBase):
         self.Bind(wx.EVT_CLOSE, self.onclose)   # For SettingsDisplay
 
         self.control_prefix = control_prefix
-       
+
 if __name__ == '__main__':
     import os
     import sys
-    
+
     app = wx.App()
     width = int(400)
     height = int(400)
     size = wx.Size(width, height)
     frame = wx.Frame(None, size=wx.Size(width,height),
                      title="base_frame")
-    
+
     def update_data_fun(name, value):
         SlTrace.lg(f"{os.path.basename(__file__)}:"
                    f" update_data_fun(\"{name}\", {value})")
-    
+
     def update_control_fun(name):
         SlTrace.lg(f"{os.path.basename(__file__)}"
                    f" update_control_fun(\"{name}\")")
@@ -85,7 +85,7 @@ if __name__ == '__main__':
         """
         SlTrace.lg("settings_frame closed")
         sys.exit(0)
-        
+
     settings_frame = ChessSettingsDisplay(frame,
                         title="Chess Settings",
                         size=size,
@@ -94,4 +94,4 @@ if __name__ == '__main__':
                         onclose=onclose
                         )
 
-    app.MainLoop()  
+    app.MainLoop()

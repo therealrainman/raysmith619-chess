@@ -33,7 +33,7 @@ cm.place_piece(P,a4)
 cm.place_piece(K, e1)
 Ke1Ra1 = cm.get_move_to_sqs('K', orig_sq=e1)
 cm.assert_sqs(sqs=Ke1Ra1, sq_only=(d1,d2, e2,f2,f1, c1))    # incl castle
-cm.do_test(desc2="Check queen's rook on castle") 
+cm.do_test(desc2="Check queen's rook on castle")
 Ra1Ke1 = cm.get_move_to_sqs('R', orig_sq=a1)
 cm.assert_sqs(sqs=Ra1Ke1, sq_only=(a2,a3, b1,c1,d1))
 
@@ -48,12 +48,17 @@ cm.do_test(desc2="-remove g3")
 cm.remove_piece(g3)
 cm.assert_pieces("Ke1,Rh1, rd4")
 
-cm.do_test(desc="Check for passing over check")
+cm.do_test(desc="Check for passing over check (rook on f3)")
 cm.clear_board()
-<<<<<<< HEAD
 cm.place_pieces("Ke1,Rh1, rd4,rf3")
+Ke1rd4rf3 = cm.get_move_to_sqs('K', orig_sq=e1)
+cm.assert_sqs(Ke1rd4rf3, e2)
+
+cm.do_test(desc="Check for passing over check (rook on g3)")
+cm.clear_board()
+cm.place_pieces("Ke1,Rh1, rd4,rg3")
 Ke1rd4rg3 = cm.get_move_to_sqs('K', orig_sq=e1)
-cm.assert_sqs(Ke1rd4rg3, e2)
+cm.assert_sqs(Ke1rd4rg3, (e2,f1,f2))
 
 cm.do_test(desc="Check castle queenside ending in check")
 cm.clear_board()
@@ -72,11 +77,6 @@ cm.clear_board()
 cm.place_pieces("Ke1,Ra1, re3")
 Ke1Ra1rc5 = cm.get_move_to_sqs('K', orig_sq=e1)
 cm.assert_sqs(Ke1Ra1rc5, (d1,d2,f1,f2))
-=======
-cm.place_pieces("Ke1,Rh1, rd4,rg3")
-Ke1rd4rg3 = cm.get_move_to_sqs('K', orig_sq=e1)
-cm.assert_sqs(Ke1rd4rg3, (e2,f1,f2))
->>>>>>> 14d10b3 (Better FEN support, added ChessFEN with chess_fen.py)
 
 cm.do_test(desc="Simple test on blank board, with bishop in a1 corner")
 cm.clear_board()
@@ -125,7 +125,7 @@ cm.assert_sqs(sqs=Bh1, sq_only="a8 b7 c6 d5 e4 f3 g2")
 cm.do_test(desc2="   add P at e4")
 cm.place_piece("N", "e4")
 Bh1_Ne4 = cm.get_move_to_sqs('B', orig_sq='h1')
-cm.assert_sqs(sqs=Bh1_Ne4, sq_only="g2 f3")    
+cm.assert_sqs(sqs=Bh1_Ne4, sq_only="g2 f3")
 
 
 cm.do_test(desc="Check Q in a1")

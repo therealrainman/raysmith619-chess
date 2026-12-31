@@ -59,7 +59,7 @@ class ChessGotoMove(wx.Frame):
         """ Count of half moves
         """
         return self.cur_half_moves
-    
+
     def on_key_down(self, event):
         key = event.GetKeyCode()
         ch = chr(key)
@@ -71,12 +71,12 @@ class ChessGotoMove(wx.Frame):
                 self.key_str =  ""
                 self.key_str += ch
                 return
-            
+
         else:       # Building goto number
             if ch in "0123456789Bb":
                 self.key_str += ch
                 return
-            
+
             elif key in [wx.WXK_RETURN, ord("G")]:  # Goto number terminator
                 self.in_goto_num = False
                 if self.goto_move_no_str(self.key_str):
@@ -87,18 +87,18 @@ class ChessGotoMove(wx.Frame):
         if key == ord("H"):  # Help
             self.help_win = ChessHelp()
             return
-        
+
         if key in [wx.WXK_SPACE, wx.WXK_ADD, wx.WXK_NUMPAD_ADD]:       #  +
             self.set_half_move_relative(1)
             return True
 
-        
+
         elif key in [wx.WXK_BACK, ord("-"), wx.WXK_NUMPAD_SUBTRACT]:
             self.set_half_move_relative(-1)
             return True
         elif key == ord("D"):
             if self.cdata is not None:
-                self.cdata.change_display_direction(source="cgm")    
+                self.cdata.change_display_direction(source="cgm")
             return True
 
         elif key == ord("F"):
@@ -107,7 +107,7 @@ class ChessGotoMove(wx.Frame):
             time.sleep(.1)
             self.set_half_move_relative(1)
             return True
-        
+
         elif key == ord("L"):
             self.cdata.chess_loop(source="cgm")
             return True
@@ -115,25 +115,25 @@ class ChessGotoMove(wx.Frame):
         elif key == ord("S"):
             self.cdata.chess_stop(source="cgm")
             return
-        
+
         elif key == ord("P"):
             SlTrace.lg(f"Current move: HM:{self.get_cur_half_moves()}", "cgm"
                        )
             return
-        
+
         elif key == ord("Q"):
             self.cdata.cgd.print_move_no()
             return
-        
+
         elif key == ord("X"):
             SlTrace.lg("ChessGotoMove: exit")
             self.on_close_window()
             return
-        
+
         else:
             SlTrace.lg(f"cgm: Unrecognized cmd:{key} ch:{ch}")
             return
-            
+
         # Call event.Skip() so the grid still moves the selection/cursor
         event.Skip()
 
@@ -141,12 +141,12 @@ class ChessGotoMove(wx.Frame):
         SlTrace.lg("\n\non_left_click", "cgm")
         self.processing_on_left_click = True
         event.Skip()
-        
+
     def on_cell_select(self, event):
         if self.ignore_select:
             event.Skip()
             return          # Just update selection
-        
+
         irow = event.GetRow()
         icol = event.GetCol()
         SlTrace.lg(f"Selected cell at Row: {irow}, Col: {icol}", "cgm")
@@ -166,17 +166,17 @@ class ChessGotoMove(wx.Frame):
             move_no_str = move_no_str[:-1]
         else:
             if move_no_str.upper().endswith("W"):
-                move_no_str = move_no_str[:-1] 
+                move_no_str = move_no_str[:-1]
             moved = "white"
         try:
             move_no = int(move_no_str)
             self.set_move(move_no=move_no, moved=moved)
         except:
             return False
-        
+
         SlTrace.lg(f"{self.get_cur_half_moves()=}", "cgm")
         return True
-    
+
     def hm_to_row_col(self, half_move):
         """ Half-move to row,col
         grid table 3 cols, n+1 rows, first for beginning
@@ -200,7 +200,7 @@ class ChessGotoMove(wx.Frame):
             irow = 0
             icol = 0
         else:
-            irow = (half_move+1)//2        
+            irow = (half_move+1)//2
             icol = 1 if half_move%2 == 1 else 2
         return irow,icol
 
@@ -224,7 +224,7 @@ class ChessGotoMove(wx.Frame):
         col = 1 if moved == "white" else 2
         hm = self.row_col_to_hm(row,col)
         return hm
-        
+
     def  set_half_move_relative(self, hm_adj=1,
                                 update=True, source="cgm"):
         """ Adjust current move by hm_adj
@@ -260,28 +260,28 @@ class ChessGotoMove(wx.Frame):
                        f" {min_half_move}"
                        f" - {total_half_move}", "cgm")
             return False
-        
+
         self.cur_half_moves = half_move
         self.move_index = half_move         # Use this instead of self.cur_half_moves?
         if update:
             self.update_display(source=source)
         return True
-    
+
     def update_display_local(self):
         """ Update local display, based on self.move_index
-        """        
+        """
         irow, icol = self.hm_to_row_col(self.move_index)
         SlTrace.lg(f"    {irow=}, {icol=}, hm={self.get_cur_half_moves()}", "cgm")
         SlTrace.lg(f"{irow=} {icol=}", "cgm")
         self.DoSetGridCursor(irow, icol)
         return True
-    
+
     def set_cur_half_moves(self, half_moves):
         """Set half_moves count
         :half_moves: half-moves in play
         """
         self.cur_half_moves = half_moves
-            
+
 
 
     def set_move(self, move_no=0, moved="white",
@@ -322,25 +322,25 @@ class ChessGotoMove(wx.Frame):
             move_pairs = list(zip_longest(game.moves[::2],
                             game.moves[1::2], fillvalue=""))
             half_moves = len(game.moves)
-        elif moves is not None:            
+        elif moves is not None:
             move_specs = ChessMoveNotation.game_to_specs(moves)
             move_pairs = list(zip_longest(move_specs[::2],
                                 move_specs[1::2], fillvalue=""))
             half_moves = len(move_specs)
         self.total_half_moves = half_moves
-        num_pair = len(move_pairs)    
+        num_pair = len(move_pairs)
         SlTrace.lg(f"{num_pair=}", "cgm")
         # Create the grid widget
         self.grid = wx.grid.Grid(self)
         gf = self.grid.GetDefaultCellFont()
         gf.SetPointSize(18)
         self.grid.SetDefaultCellFont(gf)
-        
+
         # Initialize a grid with move+1 rows and 3 columns
         self.grid.CreateGrid(num_pair+1, 3)
         self.grid.HideRowLabels()
         self.grid.HideColLabels()
-        
+
         for nr in range(num_pair+1):    # beginning + num_pair
             if nr == 0:
                 self.grid.SetCellValue(0, 0, "-")
@@ -349,19 +349,19 @@ class ChessGotoMove(wx.Frame):
                 self.grid.SetCellValue(nr, 1, move_pairs[nr-1][0])
                 self.grid.SetCellValue(nr, 2, move_pairs[nr-1][1])
         self.grid.AutoSize()
-        self.grid.EnableEditing(False)        
+        self.grid.EnableEditing(False)
         # Make a specific cell read-only as an example
         #self.grid.SetReadOnly(2, 2, True)
-        
+
         # Auto-size columns to fit the content perfectly
         self.grid.AutoSizeColumns()
-        
-        
-        
+
+
+
         # Center the window on the screen
         #self.Center()
         # Bind cell selection
-        
+
     def on_close_window(self, event=None):
         SlTrace.lg("wx_chess_goto_move.py: on_close_window", "cgm")
         if self.help_win is not None:
@@ -385,11 +385,11 @@ class ChessGotoMove(wx.Frame):
         self.ignore_select = ignore_select
         self.grid.SetGridCursor(irow, icol)
         self.ignore_select = prev_ignore_select
-        
+
         self.grid.SetSelectionForeground(wx.BLACK)
         self.grid.SetSelectionBackground(wx.Colour((173, 216, 230)))
         # Explicitly create a selection block on this single cell
-        self.grid.SelectBlock(irow, icol, irow, icol) 
+        self.grid.SelectBlock(irow, icol, irow, icol)
         self.grid.Refresh()
         self.grid.MakeCellVisible(irow, icol)
 
@@ -404,7 +404,7 @@ class ChessGotoMove(wx.Frame):
         """
         if self.cdata is None:
             return
-        
+
         new_move_index = self.cdata.get_move_index()
         if new_move_index == self.move_index:
             return      # No need to update
@@ -412,18 +412,18 @@ class ChessGotoMove(wx.Frame):
         if source == "cgm":
             self.update_display_local()
             if self.cdata is not None:
-                self.cdata.set_move_index(self.move_index, source=source)    
+                self.cdata.set_move_index(self.move_index, source=source)
             return
-        
+
         if not self.set_half_move(new_move_index,
                     update=False, source=source):
             return
-        
+
         self.update_display_local()
 
-    
 
-        
+
+
 if __name__ == "__main__":
     import pgn
     demo_game_text = """
@@ -460,7 +460,7 @@ if __name__ == "__main__":
     pgn_games2 = pgn.loads(demo_game2_text)
     demo_game2 = pgn_games2[0]
 
-        
+
     def on_close_window(self, event):
         SlTrace.lg("chess_goto_move.py:"
                    " on_close_window", "cgm")
@@ -468,12 +468,12 @@ if __name__ == "__main__":
         if self.help_win is not None:
             self.help_win.Destroy()
         self.Destroy()
-          
+
         def cgm_exit(self): # Close main display ChessGameDisplay
             """ Stub
             """
             SlTrace.lg("cdata.cgd: cgm_exit called", "cgm")
-        
+
     app = wx.App()
     cgm = ChessGotoMove(None, game=demo_game)
     cgm.SetFocus()

@@ -60,7 +60,7 @@ class PGNGame_Test(unittest.TestCase):
         assert game.fen == 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR'
 
 
-class PGN_Test(unittest.TestCase):    
+class PGN_Test(unittest.TestCase):
     def test_next_token(self):
         '''Tests ``_next_token`` function'''
 
@@ -87,7 +87,7 @@ class PGN_Test(unittest.TestCase):
 
         token = pgn._next_token(lines)
         assert not token
-    
+
     def test_pre_process_text(self):
         '''Tests ``_pre_process_text`` function'''
 
@@ -124,9 +124,9 @@ class PGN_Test(unittest.TestCase):
                 ' 3. Bb5 1/2-1/2{end}'
 
         moves = pgn._parse_moves(token)
-        expected = ['{start comment}', 'e4', '{middlecomment}', 'e5', '{dunno}', 
+        expected = ['{start comment}', 'e4', '{middlecomment}', 'e5', '{dunno}',
                     'Nf3', 'Nc6', 'Bb5', '1/2-1/2', '{end}']
-        
+
         assert moves ==  expected
 
     def test_loads(self):
@@ -155,7 +155,7 @@ class PGN_Test(unittest.TestCase):
         dump = pgn.dumps(games)
 
         assert dump == PGN_TEXT+'\n\n\n'+PGN_TEXT
-    
+
     def test_dumps_special(self):
         '''Tests ``dumps`` function with move commentary and null tag'''
         game = pgn.PGNGame('XYZ')
@@ -164,7 +164,7 @@ class PGN_Test(unittest.TestCase):
         dump = pgn.dumps(game)
         first_expected = '[Event "XYZ"]\n[Site "?"]'
         last_expected = '{comment} 1. e4 e5 {in} 2. d4 {lol} 1-0'
-        
+
         assert dump.startswith(first_expected)
         assert dump.endswith(last_expected)
 

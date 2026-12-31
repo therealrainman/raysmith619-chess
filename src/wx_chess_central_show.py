@@ -49,7 +49,7 @@ from chess_move import ChessMove
 from chess_move_notation import ChessMoveNotation
 from wx_chess_game_display import ChessGameDisplay
 from chessboard_print import ChessboardPrint
-from file_scanning import FileScanning              
+from file_scanning import FileScanning
 
 class ChessCentralShow:
     def __init__(self,
@@ -59,8 +59,8 @@ class ChessCentralShow:
         game_desc = None,
         ):
         self.frame = wx.Frame(None,
-                size=wx.Size(width,height)) 
-        
+                size=wx.Size(width,height))
+
         self.speaker_control = None  # Set up for speaker
         # Setup centralized speaker control
         ###if __name__ == '__main__':
@@ -69,7 +69,7 @@ class ChessCentralShow:
         self.game_looping = False    # While true we can loop
         if move_interval is None:
             move_interval = self.move_interval
-        self.move_interval = move_interval     
+        self.move_interval = move_interval
         if game_desc is None:
             game_desc = "No Game Yet"
         self.game_desc = game_desc
@@ -102,13 +102,13 @@ class ChessCentralShow:
             self.cgd.setup_display(game)
             self.cbs = self.cgd.cbs
         self.cgd.setup_chess_goto_move(game=game)
-        
+
     def setup_board(self, game):
         """ Setup new game board
         :game: game in pgn 
         """
         self.cgd.setup_board(game)
-        
+
     def get_move_desc(self):
         """ Get move descriptor / title
             AFTER move has been made (i.e., in title of board display)
@@ -141,9 +141,9 @@ class ChessCentralShow:
         if self.cb is None:
             SlTrace.lg("No board to display")
             return
-        
+
         self.cbp = ChessboardPrint(self.cb)
-        
+
         bd_str = self.cbp.display_board_str(display_options=display_options)
         gdesc = self.cgd.get_game_desc()
         desc = gdesc
@@ -173,13 +173,13 @@ class ChessCentralShow:
                     ChessMove if a redo
                     move_spec if from move spec list
         """
-            
+
         if (cm := self.cbs.move_redo()) is not None:  # Use redo, if any pending
             return cm   # bd_stack is adjusted
-        
+
         return self.get_next_input_move()
 
-    
+
     def get_next_input_move(self):
         """ Get next input
         :returns: Input move desc e.g. Nf3
@@ -187,18 +187,18 @@ class ChessCentralShow:
         """
         if self.is_scanning():
             return self.scan_get_next_move()
-        
+
         sel_game = self.get_sel_game()
         if sel_game is None:
             return None
-            
+
         moves = self.sel_game.moves
         if self.input_move_index >= len(moves):
             return None         # No more moves in game
-        
+
         move_spec = moves[self.input_move_index]
         self.input_move_index += 1
-        return move_spec    
+        return move_spec
 
     def scan_get_next_move(self):
         """ Retrieve next move from scanned files
@@ -210,26 +210,26 @@ class ChessCentralShow:
         while True:
             move = self.fs.scan_get_move()
             if move is None:
-                game = self.scan_get_next_game()                
+                game = self.scan_get_next_game()
                 if game is None:
-                    file = self.fs.scan_get_file()                    
+                    file = self.fs.scan_get_file()
                     if file is None:
                         return None
-                    
-                    
+
+
                 else:
                     self.set_sel_game(game)
                     self.restart_game()
             else:
-                return move        
+                return move
 
     def scan_get_next_game(self):
         """ Get next scanned game
         :returns: next game (PGN) if one, else None if at end of file
         """
         game = self.fs.scan_get_game()
-        return game                
-        
+        return game
+
 
     def error_show(self, desc=None):
         """ Report error, saving file png text
@@ -239,7 +239,7 @@ class ChessCentralShow:
         self.display_board(move_type=self.cgd.END_GAME)
         if self.cgd.is_looping:
             self.stop_loop()
-            
+
     def do_move(self, cm_or_spec=None):
         """ Do next move
         :cm_or_spec: move(ChessMove) or move specifiction
@@ -252,13 +252,13 @@ class ChessCentralShow:
             self.display_board(move_type=self.cgd.END_GAME)
             SlTrace.lg(f"do_move(is_end_game)", "move")
             return None
-            
+
         if cm_or_spec is None:
             cm_or_spec = self.get_next_move()
             if cm_or_spec is None:
                 SlTrace.lg("    No more moves")
                 return None
-            
+
         if isinstance(cm_or_spec, str):
             self.cb = self.cbs.get_bd()
             if self.cb is None:
@@ -273,16 +273,16 @@ class ChessCentralShow:
                 SlTrace.lg(f"spec error:{cm.err}")
                 self.error_show(desc=f"{err_prefix} {decode_ret = } spec error:{cm.err}")
                 return None
-            
+
         else:
             cm = cm_or_spec
         if cm is not None and cm.game_result is not None:
             self.cgd.set_end_game()
             self.display_board(move_type=self.cgd.END_GAME)
             return None
-        
+
         if self.cgd.going_to_move_no == cm.move_no:
-            SlTrace.lg(f"going_to {cm.move_no =}")        
+            SlTrace.lg(f"going_to {cm.move_no =}")
             SlTrace.lg(f"{cm}")
             if self.is_scanning():
                 self.cgd.scan_pause()
@@ -294,7 +294,7 @@ class ChessCentralShow:
         cm.make_move()
         self.cgd.display_board()     # Use self.display_board???
         return cm
-                
+
     def do_move_spec(self, spec):
         """ Do move specification (like do_move(spec))
         :spec: move specifiction
@@ -308,12 +308,12 @@ class ChessCentralShow:
             SlTrace.lg(f"{err_prefix} {decode_ret = }")
             SlTrace.lg(f"spec error:{cm.err}")
             return cm.err
-        
+
         if (cm.make_move()):
-            return cm.err    
+            return cm.err
 
         return cm.err
-        
+
     def undo_move(self):
         """ Undo previous move, backing up to board state
         just before that move
@@ -361,17 +361,17 @@ class ChessCentralShow:
             SlTrace.lg(f"ERROR: {err_msg=}")
             self.cgd.is_looping = 0
             self.cgd.set_scanning(False)
-        
+
     def loop_game(self):
         """ Start looping game
         """
         if self.is_scanning_paused():
             self.cgd.scan_continue(move_interval=self.move_interval)
             return
-        
+
         self.do_looping_count = 0       # looping coung
         self.cgd.start_looping(self.do_looping)
-        
+
 
     def stop_loop(self):
         """ Stop display looping
@@ -383,12 +383,12 @@ class ChessCentralShow:
         :returns: returns full file path for current file
         """
         return self.cur_file_path
-    
+
     def set_cur_file(self, path):
         """ Set current file path
         """
         self.cur_file_path = path
-    
+
     """ Scanning Support
     """
     def scan_files(self,  files):
@@ -403,12 +403,12 @@ class ChessCentralShow:
         self.fs.scan_files(files)
         self.fs.set_scanning()
         self.cgd.cmd_btn_loop()
-        
+
     def scan_desc(self):
         """ Get current scanning description
         """
         return self.fs.scan_desc()
-                    
+
     def scan_do_file(self):
         """ Get next file to scan
         """
@@ -417,8 +417,8 @@ class ChessCentralShow:
             self.set_scanning(False)
             SlTrace.lg("End of scan files")
             return
-        
-        self.set_cur_file(file_name)        
+
+        self.set_cur_file(file_name)
         self.scan_do_game()
 
     def scan_do_game(self):
@@ -428,15 +428,15 @@ class ChessCentralShow:
         if game is None:
             self.scan_do_file()
             return
-        
+
         short_desc = self.game_to_desc(game=game)
         self.game_desc = short_desc
         self.setup_display(game)
         self.setup_board(game)
         self.scan_do_move()
-            
-        
-        
+
+
+
     def is_scanning_paused(self):
         """ check if scanning files
         """
@@ -456,7 +456,7 @@ class ChessCentralShow:
         """ enable/disable scanning files
         """
         self.fs.set_scanning(scanning)
-            
+
     def scan_do_move(self):
         """ Call for next move to scan
         """
@@ -467,7 +467,7 @@ class ChessCentralShow:
         if not self.is_scanning():
             SlTrace.lg("Not scanning - disregard")
             return
-        
+
         if self.is_scanning_paused():
             SlTrace.lg("Scanning paused  - disregard")
             return
@@ -478,7 +478,7 @@ class ChessCentralShow:
                 2*self.chess_loop_interval,
                 self.scan_do_game)
             return
-        
+
         new_move_index = self.cgd.cdata.chess_move()
         if new_move_index < 0:
             SlTrace.lg(f"scan_do_move2 {new_move_index =}:")
@@ -487,11 +487,11 @@ class ChessCentralShow:
                    f" ngame:{self.fs.scan_ngame} move_index:{self.cgd.cdata.move_index}"
                    f" {self.sel_game.moves[self.cgd.cdata.move_index]}"
                    f" {self.get_move_desc()}", "move")
-        
+
         self.after_no_arg(
             self.chess_loop_interval,
             self.scan_do_move)
-            
+
     def scan_new_file(self, file_name):
         """ Called before each scanned file
         :file_name: file path
@@ -499,7 +499,7 @@ class ChessCentralShow:
         self.set_cur_file(file_name)
         fname = os.path.basename(file_name)
         SlTrace.lg(f"scan_new_file:{fname}")
-        
+
     def scan_end_scan(self):
         """ Called at end of scan
         """
@@ -511,7 +511,7 @@ class ChessCentralShow:
         """ Pause scanning
         """
         self.cgd.scan_pause()
-        
+
     def scan_move(self, move):
         """ Do move from scan
         :move: move specification
@@ -522,44 +522,44 @@ class ChessCentralShow:
         if move == self.cgd.NEW_GAME:
             self.scan_new_game(self.cgd.sel_game)
             return
-        
+
         elif self.cgd.is_end_game() or move == self.cgd.END_GAME:
             SlTrace.lg("Game end", "game_end")
             if self.cgd.setting_is_final_position_display:
                 self.display_board(move_type=self.cgd.END_GAME)
             return
-        
+
         elif move == '*':
             SlTrace.lg("Undecided end '*'")
             if self.cgd.setting_is_final_position_display:
                 self.display_board()
             return
-        
+
         elif move == self.cgd.END_SCAN:
             SlTrace.lg("End of scanning")
             self.cgd.stop_looping()
             return
-            
+
         if self.do_move(move) is None:
             SlTrace.lg(f"Game result: {move =}", "game_result")
             return
-        
+
         desc = self.get_move_desc()
         if self.cgd.setting_is_move_display:
             self.display_board(desc=desc)
         return
-                
 
-        
+
+
     def scan_new_game(self, input):
         """ Start new scanning game
         :input: input string
         """
-        
+
         game = self.cgd.sel_game
         if game is None:
             return          # None to have
-        
+
         #setup_display()
         fname = os.path.basename(self.get_cur_file())
         self.game_desc = f"{self.cgd.sel_short_desc} {fname}"
@@ -582,15 +582,15 @@ class ChessCentralShow:
     def game_to_desc(self, game):
         """ Get PGN game description
         :game: PNG game
-        """        
+        """
         return self.cgd.get_game_desc(game)
-    
+
     def scan_next_game(self):
         """ Go to next scaned game
         """
         self.cgd.scan_next_game()
         self.scan_new_game()
-            
+
     def get_file_games(self, *args, **kwargs):
         """ Get games, already read, from file
             Setup game and display
@@ -601,10 +601,10 @@ class ChessCentralShow:
         SlTrace.lg(f"get_file_games: {game=} {index=}")
         if game is None:
             return None         # None to have
-        
+
         short_desc = self.game_to_desc(game=game)
         SlTrace.lg(f"get_file_games: {short_desc=} {game=}")
-        
+
         self.stop_loop()     # Stop action incase going
         self.game_desc = short_desc
         self.setup_display(game)
@@ -625,8 +625,8 @@ class ChessCentralShow:
                 move_index += 1
         SlTrace.lg(f"cmd_goto_move: {move_no=}, {moved=}, {move_index=}", "goto")
         return self.cgd_goto_move_index(move_index)
-        
-    def cgd_goto_move_index(self, move_index):    
+
+    def cgd_goto_move_index(self, move_index):
         if move_index < 0 or move_index > len(self.cbs.board_stack)-1:
             while self.do_move() is not None:
                 pass
@@ -637,7 +637,7 @@ class ChessCentralShow:
             self.cbs.set_cur_bd_index(move_index)
             self.display_board()
             return move_index
-        
+
         return -1
 
     def get_fen_cmd(self, fen_str):
@@ -659,7 +659,7 @@ class ChessCentralShow:
             cb = self.cbs.get_bd()
             if cb.fen_setup(cmd_str):
                 SlTrace.lg(f"Bad FEN string: '{cb.err}'")
-            self.display_board()    
+            self.display_board()
 
     def do_moves(self, input):
         """ Add in move(s) to current board state
@@ -671,7 +671,7 @@ class ChessCentralShow:
             if (err:=self.do_move_spec(move_spec)):
                 SlTrace.lg(f"Stop with error:{err}")
                 break
-        self.display_board()            
+        self.display_board()
 
     def new_window(self):
         """ Create new independant window with current game state
@@ -697,12 +697,12 @@ class ChessCentralShow:
         if move_index < 0 or move_index > len(self.cbs.board_stack)-1:
             while self.do_move() is not None:
                 pass
-        stack_len = len(self.cbs.board_stack)        
+        stack_len = len(self.cbs.board_stack)
         if move_index >= 0 and move_index < stack_len:
             self.cbs.set_cur_bd_index(move_index)
         else:
             ChessError(f"set_move_no: {move_no =}, {moved =} out of range: {stack_len =}")
-        self.display_board() 
+        self.display_board()
 
     def set_move_no_x(self, move_no, moved="white"):
         """ Set current move number and moved color
@@ -733,27 +733,27 @@ class ChessCentralShow:
         """
         self.sel_game = game
         self.input_move_index = 0   # Set to walk through game
-        
+
     def get_sel_game(self):
         """ Get current game
         :returns current game (PGN)
         """
         return self.sel_game
-                
+
     """
     ChessGameDisplay origin commands
     """
     def cgd_game_file(self, *args, **kwargs):
         return self.get_file_games(*args, **kwargs)
-    
+
     def cgd_chess_move(self):
         cm = self.do_move()
         if cm is None:
             return -1
-        
+
         return self.cbs.get_bd_index()
 
-            
+
     def after_no_arg(self, int_ms=0, cmd=None):
         """ Call cmd after interval with no arg
         :int_ms: after this interval in msec
@@ -762,35 +762,35 @@ class ChessCentralShow:
         :arg: argument to cmd
         """
         self.cgd.after_no_arg(int_ms, cmd)
-    
+
     def cgd_chess_goto_move(self, move_no, moved="white"):
         """ goto move
         :returns: move_index
         """
         ret = self.cgd_goto_move(move_no, moved=moved)
         return ret
-    
+
     def cgd_chess_unmove(self):
         cm = self.undo_move()
         if cm is None and self.cbs.get_bd_index() != 0:
             self.display_board()
             return -1
-        
+
         if cm is not None:
             desc = cm.get_move_desc()      # Incase at beginning
         self.display_board()
         return self.cbs.get_bd_index()
 
-    
+
     def cgd_restart(self):
         return self.restart_game()
-    
+
     def cgd_loop_play(self):
         self.loop_game()
-    
+
     def cgd_stop(self):
        return self.stop_loop()
-    
+
     def cgd_get_fen(self, *args):
         return self.get_fen_cmd(args[0])
     '''
@@ -803,8 +803,8 @@ class ChessCentralShow:
     """
     Centralized commands
     """
-    
-    
+
+
     def update_board_state_for_move(self):
         """ Do chess move, modifying state
         :returns: updated move_index, negative if failed
@@ -816,7 +816,7 @@ class ChessCentralShow:
         :returns: new move_index, negative if failed
         """
         return self.cgd_chess_unmove()
-    
+
 
     def update_board_state_for_goto_move(self, move_no, moved="white"):
         """ Do chess goto_move updating state and returning new move_index, 
@@ -831,7 +831,7 @@ class ChessCentralShow:
         """
         new_move_index = self.cgd_goto_move_index(move_index)
         return new_move_index
-    
+
 
 
 if __name__ == '__main__':
@@ -880,13 +880,13 @@ if __name__ == '__main__':
 
 
     step_through = True        # wait till user commands
-    quit_on_fail = True         # Quit on first fail    
+    quit_on_fail = True         # Quit on first fail
     scan_max_loops = 1          # Limit scanning loops
     update_as_loaded = False
     sq_size = 50
     width = int(sq_size*8+sq_size*4)
     height = int(sq_size*8+sq_size*4)
-    frame = wx.Frame(None, size=wx.Size(width,height)) 
+    frame = wx.Frame(None, size=wx.Size(width,height))
 
 
     parser = argparse.ArgumentParser()
@@ -920,9 +920,9 @@ if __name__ == '__main__':
         height=height,
         move_interval=255,   # Move interval in msec
         game_desc = None,
-        
+
     )
     ccs.setup_display(demo_game)
-    ccs.setup_board(demo_game)    
-    SlTrace.set_start_time()                
-    ccs.cgd.mainloop()     
+    ccs.setup_board(demo_game)
+    SlTrace.set_start_time()
+    ccs.cgd.mainloop()

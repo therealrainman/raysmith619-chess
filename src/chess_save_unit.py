@@ -4,7 +4,7 @@ class ChessSaveUnit:
     """ Save info to support restoring previous current
     board status
     """
-    
+
     def __init__(self,
         board,
         spec=None,
@@ -14,7 +14,7 @@ class ChessSaveUnit:
         orig_sq=None,
         dest_piece=None,
         dest_sq=None,
-        
+
         orig2_piece=None,
         orig2_sq=None,
         prev_orig2_sq_moved=None,
@@ -34,7 +34,7 @@ class ChessSaveUnit:
             to_move = board.get_to_move()
         self.to_move = to_move      # As of change
         self.spec = spec
-        
+
         if orig_piece is None:
             orig_piece = board.get_piece(orig_sq)
         self.orig_piece = orig_piece
@@ -60,19 +60,19 @@ class ChessSaveUnit:
         self.half_move_clock=half_move_clock
         self.full_move_clock = full_move_clock
         self.poss_en_passant=poss_en_passant
-        
+
         if can_castle_white_kingside is None:
             can_castle_white_kingside = board.can_castle_white_kingside
         self.can_castle_white_kingside = can_castle_white_kingside
-        
+
         if can_castle_white_queenside is None:
             can_castle_white_queenside = board.can_castle_white_queenside
         self.can_castle_white_queenside = can_castle_white_queenside
-        
+
         if can_castle_black_kingside is None:
             can_castle_black_kingside = board.can_castle_black_kingside
         self.can_castle_black_kingside = can_castle_black_kingside
-        
+
         if can_castle_black_queenside is None:
             can_castle_black_queenside = board.can_castle_black_queenside
         self.can_castle_black_queenside = can_castle_black_queenside
@@ -81,14 +81,14 @@ class ChessSaveUnit:
         """ Get move no as of save
         """
         return self.move_no
-    
+
     def get_to_move(self, opponent=False):
         """ Whose move is it?  As of save
         Not using opponent
         :opponent: True - opponent
         """
         return self.to_move
-    
+
     def restore(self):
         """ Restore board state from our state
         which was in effect before the move
@@ -108,7 +108,7 @@ class ChessSaveUnit:
         board.half_move_clock = self.half_move_clock
         board.full_move_clock = self.full_move_clock
         board.poss_en_passant = self.poss_en_passant
-        
+
         board.can_castle_white_kingside = self.can_castle_white_kingside
         board.can_castle_white_queenside = self.can_castle_white_queenside
         board.can_castle_black_kingside = self.can_castle_black_kingside

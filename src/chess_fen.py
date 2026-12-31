@@ -9,7 +9,7 @@ class SlTrace:
     @classmethod
     def lg(cls, msg="", NOT_USED=None):
         print(msg)
-    
+
 
 class ChessFEN:
     """ FEN (Forsyth-Edwards Notation strings parsing and generating
@@ -28,7 +28,7 @@ class ChessFEN:
     ]
 
 
- 
+
     def __init__(self, fen_str=None, nsqx=8, nsqy=8):
         """ Setup
         :fen: FEN string, if one
@@ -42,7 +42,7 @@ class ChessFEN:
         self.nsqx = nsqx
         self.nsqy = nsqy
         self.clear()
-        
+
         if fen_str is not None:
             if (err:=self.parse(fen_str)):
                 raise Exception(f"FEN String parsing error: {err}")
@@ -81,25 +81,25 @@ class ChessFEN:
                             rank_n, row_str)
                 if self.err:
                     return self.err
-                
+
                 match_str = match_row.group()
                 fs = fs[len(match_str):]
             else:
                 self.err = f"FEN error, bad row at {fs} in {fen_str}"
                 return self.err
-                
+
             rank_n -= 1      # from top to bottom
         if not (match_fen_color:=re.match(r' ([bw])(.*)$', fs)):
             self.err = f"FEN: Illegal color at {fs} in {fen_str}"
             return self.err
-        
+
         color, fs =  match_fen_color.groups()
         self.to_move = "white" if color == 'w' else 'black'
 
         if not (match_fen_castling:=re.match(r' ([-KQkq]+)(.*)$', fs)):
             self.err = f"FEN: Illegal castling at {fs} in {fen_str}"
             return self.err
-        
+
         castling, fs = match_fen_castling.groups()
         for ch in castling:
             if ch == 'K':
@@ -122,30 +122,30 @@ class ChessFEN:
             return self.err
 
         grps = match_fen_en_passant.groups()
-        
+
         ep_stuff, en_passant_none, en_passant_sq, fs = grps
         if en_passant_none == "_":
             self.poss_en_passant = None
         else:
             self.poss_en_passant = en_passant_sq
-            
+
 
         if not (match_fen_halfmove:=re.match(r' (\d+)(.*)$', fs)):
             self.err = f"FEN: Illegal halfmove clock at {fs} in {fen_str}"
             return self.err
-        
-        halfmove_clock, fs = match_fen_halfmove.groups()    
+
+        halfmove_clock, fs = match_fen_halfmove.groups()
         self.half_move_clock = int(halfmove_clock)
 
         if not (match_fen_fullmove:=re.match(r' (\d+)(.*)$', fs)):
             self.err = "FEN: Illegal fullmove clock at {fs} in {fen_str}"
             return self.err
-        
+
         fullmove_clock, fs = match_fen_fullmove.groups()
         self.full_move_clock = int(fullmove_clock)
-        
+
         return None     # Successful FEN parsing/setup
-    
+
     def fen_setup_row(self, rank_n, row_str):
         """ Setup from fen row
         :board_rank_n: rank 1...self.nsqy
@@ -170,7 +170,7 @@ class ChessFEN:
                 return err
         return None
 
-    # Modeled, i.e. coppied from, after this function in chessboard.py    
+    # Modeled, i.e. coppied from, after this function in chessboard.py
     def get_piece(self, sq=None, file=None, rank=None, remove=False):
         """ Get piece at sq, None if empty
         :sq: square notation e.g., a1 if present
@@ -183,24 +183,24 @@ class ChessFEN:
         """
         if sq is not None:
             if sq in self.board_setting:
-                return self.board_setting[sq]            
+                return self.board_setting[sq]
             return None
         elif file is None and rank is None:
             return None
-        
+
         sq = self.file_rank_to_sq(file=file, rank=rank)
         if sq is None:
             return None
-        
+
         if sq in self.board_setting:
             piece = self.board_setting[sq]
             if remove:
                 self.remove_piece(sq)
-            return piece 
-                    
+            return piece
+
         return None
 
-    # Modeled, i.e. coppied from, after this function in chessboard.py                
+    # Modeled, i.e. coppied from, after this function in chessboard.py
     def file_rank_to_sq(self, file=None, rank=None):
         """ Convert rank, file to sq notation
         :file: int 1-8 or str: a-h
@@ -210,25 +210,25 @@ class ChessFEN:
         if isinstance(file,int):
             if file < 1 or file > self.nsqx:
                 return None
-            
+
             file = chr(ord('a')+file-1)
         if isinstance(rank, int):
             if rank < 1 or rank > self.nsqx:
                 return None
-            
+
             rank = chr(ord('1')+rank-1)
         return file+rank
 
-    
+
     def to_fen_str(self):
         """ Generate FEN notation string from current board state
         :returns: string of FEN notation
         """
         fen_str = "FEN: "
         for ir in range(self.nsqy):
-            empty_count = 0            
+            empty_count = 0
             for ic in range(self.nsqy):
-                piece = self.get_piece(file=ic+1, rank=self.nsqy-ir)                
+                piece = self.get_piece(file=ic+1, rank=self.nsqy-ir)
                 if piece is not None:
                     if empty_count > 0:
                         fen_str += str(empty_count)
@@ -257,7 +257,7 @@ class ChessFEN:
         if self.poss_en_passant:
             fen_str += f" {self.poss_en_passant}"
         else:
-            fen_str += " -"    
+            fen_str += " -"
         fen_str += f" {self.half_move_clock}"
         fen_str += f" {self.full_move_clock}"
         return fen_str
@@ -274,7 +274,7 @@ class ChessFEN:
                 assert(hasattr(bd, attr))
 
         for attr in self.attrs:
-            setattr(bd, attr, getattr(self, attr))        
+            setattr(bd, attr, getattr(self, attr))
 
     def import_from_bd(self, bd, must_be_present=True):
         """Import FEN values(settings) from Chessboard
@@ -288,33 +288,33 @@ class ChessFEN:
                 assert(hasattr(bd, attr))
 
         for attr in self.attrs:
-            setattr(self, attr, getattr(bd, attr))        
+            setattr(self, attr, getattr(bd, attr))
 
 
 if __name__ == '__main__':
     SlTrace.lg(f"Selftest: {__file__}")
     ntest = 0
     nfail = 0       # Count  failures
-    
+
     def testit(desc):
         """ Do test
         :desc: test description
         """
         global ntest
-        
+
         ntest += 1
         SlTrace.lg(f"Test {ntest}: {desc}")
-        
+
     def if_fail_report(msg=None):
         """ count tests, fails and report failure
         :msg: test result: fail if not None and not "", success if None
         """
         global nfail
-        
+
         if msg is not None and not "":
             nfail += 1
             SlTrace.lg(f"fail {nfail}: in test {ntest}, {msg}")
-        
+
     def  test_summary():
         """ Summarize failures
         """
@@ -323,7 +323,7 @@ if __name__ == '__main__':
             SlTrace.lg(f"Total fails: {nfail}")
         else:
             SlTrace.lg(f"No Failures")
-        
+
     cf = ChessFEN()
     testit("See that erroneous strings fail parse")
     bad_str = "What's this?"
@@ -331,12 +331,12 @@ if __name__ == '__main__':
         SlTrace.lg(f"Expected error:{err} from '{cf.fen_str}'")
     else:
         if_fail_report(f"Did not fail string {bad_str}")
-        
+
     test_fen_strs = [
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", # Starting position
     "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",   # After 1.e4
     "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2", # after 1.... c5
-    "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",   # after 2. Nf3     
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",   # after 2. Nf3
     ]
 
     for fstr in test_fen_strs:
@@ -372,7 +372,7 @@ if __name__ == '__main__':
         if_fail_report("export_from_bd Accepting non-Chessboard")
     except:
         SlTrace.lg("Correctly rejecting bad export")
-    
+
     from chessboard import Chessboard
     testit("Check Chessboard setup")
     cb = Chessboard()
@@ -381,4 +381,4 @@ if __name__ == '__main__':
         SlTrace.lg("OK import from initial Chessboard")
     except:
         if_fail_report("Failed import from initial Chessboard")
-    
+

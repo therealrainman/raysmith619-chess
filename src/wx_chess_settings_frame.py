@@ -13,7 +13,7 @@ from wx_chess_settings_display import ChessSettingsDisplay
 from wx_chess_settings_data_panel import ChessSettingsDataPanel
 from wx_chess_settings_control_panel import ChessSettingsControlPanel
 
-        
+
 class ChessSettingsFrame(ChessSettingsDisplay):
     def __init__(self, parent=None, title=None, size=None,
                  control_prefix="CHESS_SETTINGS_FRAME",
@@ -47,18 +47,18 @@ class ChessSettingsFrame(ChessSettingsDisplay):
         if control_prefix is None:
             control_prefix = "CHESS_SETTINGS_FRAME"
         self.caller_onclose = onclose     # caller's close out, if any
-        
+
         super().__init__(parent=parent,
                     title=title,
                     size=size,
-                    control_prefix=control_prefix,                 
+                    control_prefix=control_prefix,
                     update_data_fun=update_data_fun,
                     update_control_fun=update_control_fun,
                     onclose=self.onclose)   # Our win's close
-        
+
         self.settings_control = ChessSettingsControl(settings_display=self,
                                             settings_server=settings_server)
-        
+
     def set_val(self, name, value, update_display=True):
         """ Set settings value, updating display
         :name: settings name
@@ -66,13 +66,13 @@ class ChessSettingsFrame(ChessSettingsDisplay):
         :update_display: update display
             default: True - update display
         """
-        self.settings_control.set_val(name=name, value=value, update_display=update_display)        
+        self.settings_control.set_val(name=name, value=value, update_display=update_display)
 
     def save_vals(self):
         """ Save current settings.  Facilitates
         Undo after composite settings like Fastest_Run
         """
-        self.settings_control.save_vals()        
+        self.settings_control.save_vals()
 
     def onclose(self, event=None):
         """ Our window's close out
@@ -82,8 +82,8 @@ class ChessSettingsFrame(ChessSettingsDisplay):
         if self.caller_onclose is not None:
             self.caller_onclose()
         SlTrace.lg("self.Destroy()")
-        self.Destroy()    
-        
+        self.Destroy()
+
     def get_geo_whxy(self):
         """ Obtain geometry of chess settings window
         :returns: list of width,height,x-offset,y-offset ints in pixels
@@ -93,11 +93,11 @@ class ChessSettingsFrame(ChessSettingsDisplay):
         return w,h,x,y
 
 
-        
+
 if __name__ == '__main__':
     import sys
     from chess_settings_server import ChessSettingsServer
-    
+
     app = wx.App()
     width = int(400)
     height = int(400)
@@ -105,10 +105,10 @@ if __name__ == '__main__':
     frame = wx.Frame(None, size=wx.Size(width,height),
                      title="base_frame")
     settings_server = ChessSettingsServer(frame)
-    
+
     def update_data_fun(name, value):
         SlTrace.lg(f"""data_update_fun("{name}", {value})""")
-    
+
     def update_control_fun(name):
         SlTrace.lg(f"""data_control_fun("{name}")""")
 
@@ -117,7 +117,7 @@ if __name__ == '__main__':
         """
         SlTrace.lg("onclose - window closed")
         sys.exit(0)
-        
+
     settings_frame = ChessSettingsFrame(frame,
                         title="#wx_chess_settings_frame.py",
                         size=size,
@@ -125,6 +125,6 @@ if __name__ == '__main__':
                         update_data_fun=update_data_fun,
                         update_control_fun=update_control_fun,
                         onclose=onclose
-                        ) 
+                        )
     settings_frame.Show()
-    app.MainLoop()  
+    app.MainLoop()

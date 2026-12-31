@@ -16,7 +16,7 @@ class GamelListCtrl(wx.ListCtrl):
         columns = dataSource.GetColumnHeaders()
         for col, text in enumerate(columns):
             self.InsertColumn(col, text)
-        
+
 
     def DoCacheItems(self, evt):
         self.dataSource.UpdateCache(
@@ -29,7 +29,7 @@ class GamelListCtrl(wx.ListCtrl):
     def OnGetItemAttr(self, item):  return None
     def OnGetItemImage(self, item): return -1
 
-        
+
 
 class DemoFrame(wx.Frame):
     def __init__(self):

@@ -17,7 +17,7 @@ image_dict = {}        # global Images by piece K=white king, q=black queen
 class ChessPieceImages:
     name2ch_d = {"king":"k", "queen":"q", "rook":"r", "bishop":"b",
                "knight":"n", "pawn":"p"}
-               
+
     def __init__(self, mw=None, pieces_dir=pieces_dir, im_size_x=im_size_x, im_size_y=im_size_y):
         """
         Store display images 
@@ -27,7 +27,7 @@ class ChessPieceImages:
         if mw is None:
             mw = tk.Tk()
             mw.withdraw()
-        self.mw = mw    
+        self.mw = mw
         self.base_images = {}       # base images
         self.image_dict = {}        # Images by piece K=white king, q=black queen
         self.pieces_dir = pieces_dir
@@ -42,7 +42,7 @@ class ChessPieceImages:
             base_file = os.path.basename(image_file)
             if not os.path.isfile(image_file):
                 continue
-            
+
             SlTrace.lg(image_file, "chess_images")
             image = Image.open(image_file)  # Replace with your image path
             image = image.convert("RGBA")       # Add alpha chanel, supporting transparency
@@ -54,12 +54,12 @@ class ChessPieceImages:
                 #SlTrace.lg(f"ChessPieceImages.name2ch_d:{ChessPieceImages.name2ch_d}", "chess_images")
                 piece_ch = ChessPieceImages.name2ch_d[piece_name]
                 if color == "white":
-                    piece_ch = piece_ch.upper()                
+                    piece_ch = piece_ch.upper()
             else:
                 err = f"piece file name {base_file} not r'(black|white)-(whitespace+)' - use filename"
                 SlTrace.lg(err)
                 piece_ch = base_file
-                
+
             image = image.resize((im_size_x, im_size_y))
             self.base_images[piece_ch] = image
             # Convert the image to a Tkinter-compatible format
@@ -73,32 +73,32 @@ class ChessPieceImages:
         :returns list of pieces (rnbqkpRNBQKP)
         """
         return self.image_dict.keys()
-            
+
     def get_image_dict(self):
         """ Returns dictionary of images by piece_ch e.g. K - white king
         :returns: dictionary of photo images by piece_ch
         """
         return self.image_dict
-    
+
     def get_piece_image(self, piece):
         """ Get image of piece (rnbkqpRNBKQP)
         :piece: rnbkqpRNBKQP
         :returns: photo image
         """
         return self.image_dict[piece]
-    
+
 if __name__ == '__main__':
     import tkinter as tk
-    
+
     SlTrace.clearFlags()
-    
+
     # Create main window
     root = tk.Tk()
     root.title("Image on Canvas")
 
     cpi = ChessPieceImages(mw=root)
-    
-    
+
+
     # Create a canvas
     canvas = tk.Canvas(root, width=800, height=800)
     canvas.pack()
@@ -122,7 +122,7 @@ if __name__ == '__main__':
     root2 = tk.Toplevel(root)
     canvas2 = tk.Canvas(root2, width=800, height=800)
     canvas2.pack()
-    cpi2 = ChessPieceImages(mw=canvas2)    
+    cpi2 = ChessPieceImages(mw=canvas2)
     im_y += im_size_y
     for piece_ch in cpi.get_pieces():
         np += 1

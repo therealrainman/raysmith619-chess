@@ -10,11 +10,11 @@ from graphics_braille.wx_canvas_panel import CanvasPanel
 
 from wx_chess_piece_images import ChessPieceImages
 
-            
+
 """ Setup the piece images, currently size fixed
 """
 class ChessboardPanel(CanvasPanel):
-    
+
     def __init__(self,
                  parent=None,   # prepended to *args list
                  app = None,
@@ -28,8 +28,8 @@ class ChessboardPanel(CanvasPanel):
                  #light_sq = "#ffffff",      # white
                  #dark_sq = "#769656",       # green
                  color=None,
-                 key_press_proc=None,                 
-                 **kwargs,       # passed to wx.Frame                 
+                 key_press_proc=None,
+                 **kwargs,       # passed to wx.Frame
                 ):
         """ Create new chessboard display
         :parent: Frame parent default: None passed to Frame
@@ -65,7 +65,7 @@ class ChessboardPanel(CanvasPanel):
                          **kwargs)
         self.SetInitialSize(wx.Size(bd_width, bd_height))
         self.SetBackgroundColour( self.background )
-        
+
         if parent is None:
             parent = wx.Frame(None)
 
@@ -73,7 +73,7 @@ class ChessboardPanel(CanvasPanel):
         self.grid_panel.Bind(wx.EVT_PAINT, self.OnPaint)
         self.Refresh()
 
-    
+
     def get_piece_bitmap(self, piece, width=None, height=None):
         """ Get bitmap of piece (rnbkqpRNBKQP)
         :piece: rnbkqpRNBKQP
@@ -86,18 +86,18 @@ class ChessboardPanel(CanvasPanel):
         if not hasattr(self, "cpi"):
             SlTrace.lg("cpi attr missing")
             return None
-        
+
         return self.cpi.get_piece_bitmap(piece, width=width,
                                          height=height)
-        
+
     def display_items(self):
         """ Make items displayable
         """
         ### TFD add items to pending
         for item in self.items:
             self.add_item(item)
-        
-        
+
+
     def get_pieces(self):
         """ Get current chess board
         Uses chessboard stack
@@ -107,7 +107,7 @@ class ChessboardPanel(CanvasPanel):
         else:
             return []
 
-                        
+
     def display_pieces(self, title=None, piece_squares=None):
         """ Display pieces CALLED from OnPaint
         Adds pieces (bitmaps) to pannel
@@ -136,7 +136,7 @@ class ChessboardPanel(CanvasPanel):
         tag piece items with "piece_tags"
         :dc: wxPaintDC device context
         :ps: piece-square e.g. Ke8 is black King in original square e8
-        """            
+        """
         if match := re.match(r'([KQRBNPkqrbnp])([a-h])([1-8])', ps):
             piece = match.group(1)
             sq_file = match.group(2)
@@ -149,7 +149,7 @@ class ChessboardPanel(CanvasPanel):
             c_y = (ul_cy1+lr_cy2)//2  - self.sq_size//2      ### ??? Fudge
             bitmap = self.get_piece_bitmap(piece, width=self.sq_size,
                                                height=self.sq_size )
-            
+
             item = self.create_bitmap(ul_cx1, ul_cy1,
                                lr_cx2, lr_cy2, bitmap=bitmap,
                                desc=ps)
@@ -158,7 +158,7 @@ class ChessboardPanel(CanvasPanel):
             err = f"Unrecognized piece-square: {ps}"
             SlTrace.lg(err)
             raise Exception(err)
-                
+
 
     def OnPaint(self, e):
         rect = self.GetClientRect()
@@ -166,8 +166,8 @@ class ChessboardPanel(CanvasPanel):
         x_min = cv_width*.05
         x_max = cv_width*.95
         bd_width = width = x_max-x_min
-        
-        cv_height = rect.GetHeight() 
+
+        cv_height = rect.GetHeight()
         y_min = cv_height*.05       # tk .1 ???
         y_max = cv_height*.95
         bd_height = height = abs(y_max-y_min)
@@ -181,7 +181,7 @@ class ChessboardPanel(CanvasPanel):
         self.SetBackgroundColour(self.background)
         self.squares_bounds = []         # square bounds array [ic][ir]
         x_left = border_size    ### - self.sq_size//2
-        y_top = border_size     ### - self.sq_size//2        
+        y_top = border_size     ### - self.sq_size//2
         y_bot = y_top + self.nsqy*self.sq_size   # y increases downward
         # Example: canvas.create_rectangle(ul_cx1,ul_cy1, lr_cx2,lr_cy2, ...)
         for ic in range(self.nsqx):     # index col left to right
@@ -189,7 +189,7 @@ class ChessboardPanel(CanvasPanel):
             for ir in range(self.nsqy): # index row bottom to top
                 ul_cx1 = int(x_left + ic*self.sq_size)
                 ul_cy1 = int(y_bot - (ir+1)*self.sq_size)
-                lr_cx2 = int(ul_cx1 + self.sq_size) 
+                lr_cx2 = int(ul_cx1 + self.sq_size)
                 lr_cy2 = int(ul_cy1 + self.sq_size)
                 sq_color = self.dark_sq if (ic+ir)%2==0 else self.light_sq
                 dc.SetPen(wx.Pen(sq_color, style=wx.SOLID))
@@ -230,9 +230,9 @@ if __name__ == '__main__':
     from chessboard_print import ChessboardPrint
     from chessboard import Chessboard
     from wx_cgd_menus import CgdMenus
-    
+
     app = wx.App()
-        
+
     SlTrace.clearFlags()
     pieces_list = [
         'FEN:rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
@@ -240,7 +240,7 @@ if __name__ == '__main__':
     ]
     for pieces in pieces_list:
         side = 80*8+80*2
-        frame = wx.Frame(None, size=wx.Size(side,side)) 
+        frame = wx.Frame(None, size=wx.Size(side,side))
         cb = Chessboard(pieces=pieces)
         cbp = ChessboardPrint(cb)
         cbp.display_board()

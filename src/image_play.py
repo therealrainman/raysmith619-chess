@@ -35,7 +35,7 @@ for piece_file in piece_files:
     image_file = os.path.abspath(piece_path)
     if not os.path.isfile(image_file):
         continue
-    
+
     np += 1
     SlTrace.lg(image_file)
     image = Image.open(image_file)  # Replace with your image path
@@ -51,9 +51,9 @@ for piece_file in piece_files:
     else:
         im_x = im_x_start
         im_y += im_size_y
-        
+
     SlTrace.lg(f"im_x:{im_x}, im_y:{im_y}")
     canvas.create_image(im_x, im_y, anchor=tk.CENTER, image=photo)
-    
+
 # Start the main loop
 root.mainloop()

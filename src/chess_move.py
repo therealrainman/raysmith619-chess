@@ -10,7 +10,7 @@ from chess_piece_movement import  ChessPieceMovement
 
 class ChessMove:
     def __init__(self, board, spec=None):
-        self.setup()        # Initialize state    
+        self.setup()        # Initialize state
         self.board = board
         self.move_no = board.get_move_no()  # As of move creation
         self.to_move = board.get_to_move()  # As of move creation)
@@ -55,7 +55,7 @@ class ChessMove:
         self.game_result = None # set with game result
         self.is_check = False   # True if check
         self.is_check_mate = False  # True if mate
-        
+
         self.is_capture = False # True == capture made
         self.piece = None       # set later
         self.piece_type = None  # piece type k - king
@@ -71,39 +71,39 @@ class ChessMove:
         self.is_castle_kingside = False  # castle kingside
         self.is_castle_queenside = False # castle queenside
         self.update = None
-        
+
     def decode(self, spec):
         """ Decode move spec, in preparation for verification,
         execution.  Results are updated for successful parse
         :spec: move specification
         """
         self.cpm.spec = spec    # To facilitate debugging
-        
+
         self.setup()    # Setup default settings
         # In the future we may access some of these to
         # self.cmn the chess notational entry
         #
         self.spec = spec
-        
+
         # Parse basic notation
         if self.cmn.decode_spec_parts(spec=spec):
             return self.cmn.err
-        
+
         if self.cmn.game_result is not None:
             self.cmn.make_move_update()
             return self.cmn.err
-        
+
         # Complete parsing
-        if self.cmn.decode_complete():        
+        if self.cmn.decode_complete():
             self.cmn.make_move_update()
             return self.cmn.err         # return completed
-        
+
         self.cmn.make_move_update()     # Update parse results
         return self.err
 
     def get_move_desc(self):
         return self.spec
-        
+
     def get_start_piece(self, start_str, to_move=None):
         """ Determine starting piece, given spec string
         :start_str: beginning of specification less destination
@@ -118,7 +118,7 @@ class ChessMove:
             remainder = start_str[1:]
         else:
             start_piece = "P" if self.to_move == "white" else "p"
-            remainder = start_str   
+            remainder = start_str
         return (start_piece, remainder)
 
     def get_orig_sq(self, piece, piece_choice=None,
@@ -137,13 +137,13 @@ class ChessMove:
                                 orig_sq=sq)
             if dest_sq in sq_dest_d:
                 orig_sqs.append(sq)
-                
+
         if len(orig_sqs) == 1:
             return orig_sqs[0]  # One and only one
-        
+
         if len(orig_sqs) < 1:
             return None         # No takers
-        
+
         orig_sq_file = self.cmn.orig_sq_file
         dest_file,dest_rank = self.sq_to_file_rank(dest_sq)
         if orig_sq_file is None:
@@ -154,7 +154,7 @@ class ChessMove:
                         is_rank = True
                     else:
                         is_rank = False
-                        
+
                     pos_sqs = []       # Possible squares
                     for sq in orig_sqs:
                         orig_f,orig_r = self.sq_to_file_rank(sq)
@@ -164,13 +164,13 @@ class ChessMove:
                         else:
                             if orig_f == orig_rank_or_file:
                                 pos_sqs.append(sq)
-                    
+
                     if len(pos_sqs) == 0:
                         return self.err_add(f"No possibilities for  spec:{self.spec}")
-                    
+
                     if len(pos_sqs) == 1:
                         return pos_sqs[0]     # Just enough == 1
-                    
+
                     if len(pos_sqs) > 1:
                         return self.err_add(f"Ambiguous spec:{self.spec}"
                                             f" orig sqposibilities: {pos_sqs}")
@@ -180,7 +180,7 @@ class ChessMove:
 
                 if len(self.piece_choice) > 2:
                     return self.err_add(f"Unrecognized piece_choice spec: {self.spec}")
-        
+
         if orig_sq_file is not None:
             pos_sqs = []
             for sq in orig_sqs:
@@ -190,12 +190,12 @@ class ChessMove:
             if len(pos_sqs) == 0:
                 self.err_add(f"No origin for spec:{self.spec}")
                 return None
-            
-            if len(pos_sqs) == 1:
-                return pos_sqs[0]     
 
-        return self.err_add(f"Don't handle piece_choice spec: {self.spec}")            
-        
+            if len(pos_sqs) == 1:
+                return pos_sqs[0]
+
+        return self.err_add(f"Don't handle piece_choice spec: {self.spec}")
+
     def find_orig_sq(self):
         """ Determine original move square
             from info stored in self....
@@ -208,10 +208,10 @@ class ChessMove:
 
         candidate_ps = self.get_pieces(self.piece)
         capt_sqs = []       # to fill with squares that can move to
-                            # our capture our destination 
+                            # our capture our destination
         if len(candidate_ps) == 1:
             return self.ps_to_sq(candidate_ps[0])
-    
+
     def rel_sq(self, base_sq, at_rank=None, rel_rank=None):
         """ find square relative to given sq
         :sq: base square
@@ -222,12 +222,12 @@ class ChessMove:
         :returns: sq
         """
         to_move = self.get_to_move()
-        
+
         if at_rank is not None:
             base_sq_file,base_sq_rank = self.sq_to_file_rank(base_sq)
             at_sq = self.file_rank_to_sq(file=base_sq_file,
                                          rank=at_rank)
-        
+
         if rel_rank is not None:
             rank_dir = 1 if to_move == "white" else -1
             rank_change = rank_dir*rel_rank
@@ -236,7 +236,7 @@ class ChessMove:
             at_sq = self.file_rank_to_sq(file=dest_file,
                                          rank=dest_rank+rank_change)
         return at_sq
-    
+
     def is_in_sq(self, piece, at_rank=None, rel_rank=None):
         """ Check if piece is in a square
         :piece: piece, eg P, p, K
@@ -249,7 +249,7 @@ class ChessMove:
             at_piece = self.get_piece(at_sq)
             if piece == at_piece:
                 return True
-        
+
         if rel_rank is not None:
             dest_file,dest_rank = self.sq_to_file_rank(self.dest_sq,
                                                        to_int=True)
@@ -258,9 +258,9 @@ class ChessMove:
             at_piece = self.get_piece(at_sq)
             if piece == at_piece:
                 return True
-                
+
         return False
-    
+
 
     def occupied_path(self, orig_sq, dest_sq,
                       exclude_orig=False, exclude_dest=False):
@@ -278,20 +278,20 @@ class ChessMove:
         df_no,dr_no = self.sq_to_file_rank(dest_sq, to_int=True)
         file_change = df_no - of_no
         rank_change = dr_no - or_no
-        
+
         file_dir = 0
         if file_change != 0:
             file_dir = int(file_change/abs(file_change))
         rank_dir = 0
         if rank_change != 0:
             rank_dir = int(rank_change/abs(rank_change))
-            
+
         up_down = True if rank_change == 0 else False
         right_left = True if file_change == 0 else False
         diagonal = True if abs(file_change) == abs(rank_change) else False
         if not up_down and not right_left and not diagonal:
             return []
-        
+
         occupied_sqs = []   # piece_square
         file_no = of_no
         rank_no = or_no
@@ -307,11 +307,11 @@ class ChessMove:
                         file=file_no, rank=rank_no)
             if file_no == df_no and rank_no == dr_no:
                 break
-            
+
             file_no += file_dir
             rank_no += rank_dir
-        return occupied_sqs         
-    
+        return occupied_sqs
+
     def find_orig_sq_pawn(self):
             if not self.is_some_piece_choice():
                 if self.piece == "P":
@@ -322,18 +322,18 @@ class ChessMove:
                     else:
                         self.err = f"Can't find origin pawn spec:{self.spec}"
                         return self.err
-                    
+
                     blocking_sqs = self.occupied_path(self.orig_sq,
                                         self.dest_sq, exclude_orig=True)
                     if len(blocking_sqs) > 0:
                         self.err = f"Interposed pieces:{blocking_sqs}"
                         return self.err
-                            
+
                 elif self.piece == "p":
                     if self.is_in_sq(self.piece, rel_rank=1):
                         self.orig_sq = self.rel_sq(self.dest_sq, rel_rank=1)
                     else:
-                        self.orig_sq = self.rel_sq(self.dest_sq, rel_rank=2)        
+                        self.orig_sq = self.rel_sq(self.dest_sq, rel_rank=2)
                 occupied_sq = self.occupied_path(self.orig_sq, self.dest_sq,
                                                  exclude_orig=True)
                 if len(occupied_sq) > 0:
@@ -377,7 +377,7 @@ class ChessMove:
     """
     Links to cmn (ChessMoveNotation) functions
     """
-                            
+
     def decode_spec_parts(self, spec):
         """ Decode standard specification, creating parts
         for possible disambuation, verification, and execution:
@@ -389,12 +389,12 @@ class ChessMove:
                 self.is_capture: True if capture
         :returns: None if successful, else err_msg text 
         """
-        return self.cmn.decode_spec_parts(spec=spec)                        
+        return self.cmn.decode_spec_parts(spec=spec)
 
     """
     Error processing
     """
-       
+
     def err_add(self, msg=None):
         """ Set and Count errors
         :msg: count as error if msg != ""
@@ -402,16 +402,16 @@ class ChessMove:
         :returns: msg
         """
         self.err = msg
-        
+
         return msg
 
 
     """
     Links to move notation
     """
- 
-    
-    
+
+
+
     """
     Links to board functions
     """
@@ -442,7 +442,7 @@ class ChessMove:
         started with white
         """
         return self.move_no
-        
+
     def get_piece(self, sq=None, file=None, rank=None, remove=False):
         """ Get piece at sq, None if empty
         :sq: square notation e.g., a1 if present
@@ -455,7 +455,7 @@ class ChessMove:
         return self.board.get_piece(
             sq=sq, file=file, rank=rank, remove=remove)
 
-    
+
     def get_pieces(self, piece=None, piece_type=None):
         """ Get piece-square list for board setting
         :piece: get only pieces
@@ -487,7 +487,7 @@ class ChessMove:
         :returns: piece type (lowercase)
         """
         return self.board.piece_to_type(piece)
-    
+
     def piece_type_to_piece(self, type, to_move=None):
         """ Get piece's color
         :piece_type_to_piece: piece uppercase for white
@@ -503,7 +503,7 @@ class ChessMove:
         :returns: square
         """
         return self.board.ps_to_sq(ps=ps)
-    
+
     def make_move(self,
                   just_notation=None,
                   orig_sq=None, dest_sq=None,
@@ -531,7 +531,7 @@ class ChessMove:
         :dest2_sq_mod: optional alternate piece for dest
         :returns: None if successful, else err msg
         """
-        SlTrace.lg(f"    make_move: {self.spec=}", "make_move")    
+        SlTrace.lg(f"    make_move: {self.spec=}", "make_move")
         if orig_sq is None:
             orig_sq = self.orig_sq
         if dest_sq is None:
@@ -552,7 +552,7 @@ class ChessMove:
             dest2_sq = self.dest2_sq
         if dest2_sq_mod is None:
             dest2_sq_mod = self.dest2_sq_mod
-                
+
         return self.board.make_move(just_notation=just_notation,
                                     orig_sq=orig_sq,
                                     dest_sq=dest_sq,
@@ -572,13 +572,13 @@ class ChessMove:
         :returns: (file, rank) e.g. a1  or to_int 1,1
         """
         return self.board.sq_to_file_rank(sq=sq, to_int=to_int)
-           
+
 if __name__ == "__main__":
-    
+
     from chessboard import Chessboard
     from chessboard_print import ChessboardPrint
-    import chess_move_notation as CMN 
-    
+    import chess_move_notation as CMN
+
     SlTrace.clearFlags()
 
     cb = Chessboard()
@@ -597,7 +597,7 @@ if __name__ == "__main__":
     37.Ke1 Bb4+ 38.Kd1 Bb3+ 39.Kc1 Ne2+ 40.Kb1
     Nc3+ 41.Kc1 Rc2# 0-1
     """
-    move_specs = ChessMoveNotation.game_to_specs(moves) 
+    move_specs = ChessMoveNotation.game_to_specs(moves)
     for move_spec in move_specs:
         cm = ChessMove(cb)
         move_no = cm.get_move_no()
@@ -608,7 +608,7 @@ if __name__ == "__main__":
            SlTrace.lg(f"{move_no_str}Error: {move_spec}: {cm.err}")
         else:
             SlTrace.lg(f"{move_no_str}{cm}", "chess_move")
-                
+
         if cm.make_move():
             SlTrace.lg(cm.err)
             SlTrace.lg("Quitting")

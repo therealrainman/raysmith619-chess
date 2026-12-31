@@ -40,10 +40,10 @@ from graphics_braille.select_trace import SlTrace
 class ChessMoveNotation:
     """ Do all chess move specification parsing
     """
-    err_count = 0          # Count of errors      
-    err_first = None       # first error, if any   
+    err_count = 0          # Count of errors
+    err_first = None       # first error, if any
     err_first_move_no = 0  # first error move no
-    
+
     def __init__(self, chess_move):
         """ Setup link with chess move
         :chess_move: reference to ChessMove instance
@@ -51,7 +51,7 @@ class ChessMoveNotation:
         """
         self.cm = chess_move
         self.orig_sq_file = None
-                
+
     def __str__(self):
         """ String form for debugging/analysis
         """
@@ -65,7 +65,7 @@ class ChessMoveNotation:
             ret += f" {self.err}\n    "
         if self.is_castle:
             ret += f" castle"
-            if self.is_castle_queenside:            
+            if self.is_castle_queenside:
                 ret += f" queen side"
             else:
                 ret += f" king side"
@@ -97,20 +97,20 @@ class ChessMoveNotation:
         :returns: return descriptive error message if one, else None
         """
         board = self.cm.board
-    
+
         if self.is_castle_kingside:
             if not self.can_castle(kingside=True):
                 return self.err_add(f"Can't castle king side")
-            
+
         if self.is_castle_queenside:
             if not self.can_castle(kingside=False):
                 return self.err_add(f"Can't castle queen side")
-                            
+
         if self.piece is not None:
-            pieces = board.get_pieces(piece=self.piece)            
+            pieces = board.get_pieces(piece=self.piece)
             if len(pieces) == 0:
                 return self.err_add(f"No {self.piece} present")
-        
+
         if self.dest_sq is not None:
             in_dest_sq = board.get_piece(sq=self.dest_sq)
             if self.is_capture:
@@ -118,13 +118,13 @@ class ChessMoveNotation:
                     if (board.poss_en_passant != self.dest_sq
                             or self.piece_to_type(self.piece) != 'p'):
                         return self.err_add(f"capture at {self.dest_sq} is empty")
-                
+
             else:       # Non-capture mo
                 if in_dest_sq is not None:
                     return self.err_add(
                         f"Non-capture at {self.dest_sq} is occupied with {in_dest_sq}")
-        return None         
-                            
+        return None
+
     def decode_spec_parts(self, spec):
         """ Decode standard specification, creating parts
         for possible disambuation, verification, and execution:
@@ -144,7 +144,7 @@ class ChessMoveNotation:
         self.game_result = None # set with game result
         self.is_check = False   # True if check
         self.is_check_mate = False  # True if mate
-        
+
         self.is_capture = False # True == capture made
         self.piece = None       # set later
         self.piece_type = None  # piece type k - king
@@ -170,14 +170,14 @@ class ChessMoveNotation:
             if spec_rem == "":
                 self.has_movement=False
                 return self.err_add()   # Done with parsing
-             
+
         # Check if check or mate
         if (match_res := re.match(r'(.*)\s*([+#])\s*$', spec_rem)):
             spec_rem,check_or_mate = match_res.groups()
             if check_or_mate == '+':
                 self.is_check = True
             else:
-                self.is_check_mate = True    
+                self.is_check_mate = True
             self.spec_base = spec_base = spec_rem   # less check,mate
         # Check if castle
         if (match_castle := re.match(r'(O-O|O-O-O)$', spec_rem)):
@@ -188,7 +188,7 @@ class ChessMoveNotation:
             else:
                 self.is_castle_kingside = True
             return None     # Done part checking
-        
+
         # Check if promotion
         if (match_promote := re.match(r'(.*)=([A-Z])$', spec_rem)):
             spec_rem, promoted = match_promote.groups()
@@ -197,7 +197,7 @@ class ChessMoveNotation:
             else:
                 self.promoted_piece = promoted.lower()
             self.dest_sq_mod = self.promoted_piece  # duplication ???
-            
+
         # Pick off destination from tail end
         # <file><rank> or <file>
         if (match_res := re.match(r'(.*)([a-w]\d+)$', spec_rem)):
@@ -209,7 +209,7 @@ class ChessMoveNotation:
         if (match_res := re.match(r'(.*)([x:])$', spec_rem)):
             self.is_capture = True
             spec_rem,self.capture_ind = match_res.groups()
-            
+
         # Determine move active piece
         if (match_res := re.match(r'([A-Z])(.*)$', spec_rem)):
             piece, spec_rem = match_res.groups()
@@ -230,12 +230,12 @@ class ChessMoveNotation:
         # Complete piece determination
         if self.decode_piece():
             return self.err_add()
-    
+
         if self.check_legal_move():
             return self.err_add()
-            
+
         return None
-    
+
     def decode_complete(self):
         """ Finish decoding process, started by decode_spec_parts
         Uses settings in self (ChessMoveNotation instance)
@@ -243,17 +243,17 @@ class ChessMoveNotation:
         """
         if not self.has_movement:
             return self.err_add()   # No movement - no more parsing
-        
+
         if self.is_castle:
             if self.decode_castle():
                 return self.err_add()
-            
+
             return None
-        
+
         # Complete parsing destination square
         if self.decode_orig_sq():
             return None
-        
+
         # Complete parsing origin square
         if self.decode_orig_sq():
             return None
@@ -267,7 +267,7 @@ class ChessMoveNotation:
         """
         if self.piece is not None:
             return None
-        
+
         if self.piece_type is None:
             if self.orig_sq_file is not None:
                 self.piece_type = 'p'
@@ -277,7 +277,7 @@ class ChessMoveNotation:
             err = f" {self.get_move_no()}."
             err += f"Can't determine piece from {self.spec}"
             return self.err_add(err)
-                
+
         return None
 
     def decode_dest_sq(self):
@@ -285,16 +285,16 @@ class ChessMoveNotation:
         """
         if self.dest_sq is not None:
             return None   # Quit if already got it.
-        
+
         if self.dest_sq_file is not None:
             if self.orig_sq_file is not None:
                 err = "Going to do axb case later"
                 err += f" {self.get_move_no()}."
                 err += f" {self.spec}"
                 return self.err_add(err)
-            
-        return None       # OK 
-    
+
+        return None       # OK
+
     def decode_orig_sq(self):
         """ Continue spec parsing to determine move's piece
         original sqare
@@ -303,13 +303,13 @@ class ChessMoveNotation:
         """
         if self.orig_sq is not None:
             return self.err_add()   # Quit if already got it.
-        
+
         if self.dest_sq is None:
             return self.err_add("Can't get orig_sq if no dest_sq"
                                 f" {self.get_move_no()}."
                                 f" {self.spec}")
-    
-        
+
+
         sq = self.get_orig_sq(piece = self.piece,
                               piece_choice=self.piece_choice,
                               dest_sq=self.dest_sq)
@@ -322,10 +322,10 @@ class ChessMoveNotation:
                               f"\n piece_choice={self.piece_choice},"
                               f"\n dest_sq={self.dest_sq}")
             return err_msg
-        
+
         self.orig_sq = sq
         return None
-         
+
     def decode_castle(self):
         """ Complete castle parsing
         :spec: castle specification oo or ooo
@@ -334,11 +334,11 @@ class ChessMoveNotation:
         :returns: None if OK, else error message           
         """
         to_move = self.get_to_move()
-        
+
         if self.is_castle_kingside:
             if not(err := self.can_castle()):
                 return err
-            
+
             if to_move == "white":
                 king_sq = "e1"
                 king_dest = "g1"
@@ -352,7 +352,7 @@ class ChessMoveNotation:
         else:                   # queen side
             if not(err := self.can_castle(False)):
                 return err
-            
+
             if to_move == "white":
                 king_sq = "e1"
                 king_dest = "c1"
@@ -367,10 +367,10 @@ class ChessMoveNotation:
         self.dest_sq = king_dest
         self.orig2_sq = rook_sq
         self.dest2_sq = rook_dest
-        
+
         self.err = None
         return None     # Successful
-    
+
     def err_add(self, msg=None):
         """ Set and Count errors
         :msg: count as error if msg != ""
@@ -379,7 +379,7 @@ class ChessMoveNotation:
         """
         if msg is None:
             msg = self.err
-            
+
         if msg is not None and msg != "":
             self.err = msg
             self.err_count += 1
@@ -387,7 +387,7 @@ class ChessMoveNotation:
                 self.err_first = msg
                 self.err_first_move_no = self.get_move_no()
             msg = f"{self.err_first_move_no}: {msg}"
-        return msg    
+        return msg
 
     @staticmethod
     def game_to_specs(game_str):
@@ -454,7 +454,7 @@ class ChessMoveNotation:
         """ Get move no
         """
         return self.cm.get_move_no()
-    
+
     def get_to_move(self):
         """ Whose move is it?
         """
@@ -466,7 +466,7 @@ class ChessMoveNotation:
         :returns: piece type (lowercase)
         """
         return self.cm.piece_to_type(piece)
-    
+
     def piece_type_to_piece(self, type, to_move=None):
         """ Get piece's color
         :piece_type_to_piece: piece uppercase for white
@@ -475,7 +475,7 @@ class ChessMoveNotation:
         :returns: piece    # uppercase if white lowercase if black
         """
         return self.cm.piece_type_to_piece(type=type, to_move=to_move)
-    
+
     def make_move_update(self, move=None):
         """ Update move object with parsing results
         :move: move object to update
@@ -494,10 +494,10 @@ class ChessMoveNotation:
         move.dest2_sq_mod = self.dest2_sq_mod
         move.promoted_piece = self.promoted_piece   # Just to indicate promotion
         move.en_passant_sq = self.en_passant_sq
-        
+
         if self.err:
             move.err = self.err
-        
+
     def make_move(self, just_notation=False,
                   orig_sq=None, dest_sq=None,
                   dest_sq_mod=None,
@@ -541,7 +541,7 @@ class ChessMoveNotation:
             dest2_sq = self.dest2_sq
         if dest2_sq_mod is None:
             dest2_sq_mod = self.dest2_sq_mod
-                
+
         return self.cm.make_move(just_notation=just_notation,
                                     orig_sq=orig_sq,
                                     dest_sq=dest_sq,
@@ -552,23 +552,23 @@ class ChessMoveNotation:
                                     update=update,
                                     spec=spec)
 
-           
+
 if __name__ == "__main__":
 
     SlTrace.clearFlags()
     #SlTrace.setFlags("print_board,no_ts")
     SlTrace.setFlags("no_ts")
-    
+
     import argparse
-    
+
     from chess_move import ChessMove  # For minimal support
     from chessboard import Chessboard  # For minimal support
     from chessboard_stack import ChessboardStack    # For minimal support
     from chessboard_print import ChessboardPrint
     from chessboard_display import ChessboardDisplay
-    
+
     show_passes = True          # Show passed tests
-    quit_on_fail = True         # Quit on first fail    
+    quit_on_fail = True         # Quit on first fail
     just_parts = False          # Just do/display the notation parsing
     just_complete = False       # Just display complete parseing
     just_board = False          # Just display the board state
@@ -603,12 +603,12 @@ if __name__ == "__main__":
         bd_str = cbp.display_board_str(display_options=display_options)
         SlTrace.lg("\n"+desc+"\n"+bd_str, replace_non_ascii=None)
         if gui_display:
-            mw2 = tk.Toplevel()     # Subsequent window                
+            mw2 = tk.Toplevel()     # Subsequent window
             cbd = ChessboardDisplay(cbs)
             cbds.append(cbd)
             cbd.display_board(title=desc)
             cbd.update()
-    
+
     moves = """
     1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O
     5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7
@@ -622,7 +622,7 @@ if __name__ == "__main__":
     37.Ke1 Bb4+ 38.Kd1 Bb3+ 39.Kc1 Ne2+ 40.Kb1
     Nc3+ 41.Kc1 Rc2# 0-1
     """
-    
+
 
     parser = argparse.ArgumentParser()
     parser.add_argument('-m', '--moves', default=moves,
@@ -649,7 +649,7 @@ if __name__ == "__main__":
                               f" (default: {quit_on_fail}"))
 
     args = parser.parse_args()             # or die "Illegal options"
-    
+
     file = args.file
     moves = args.moves
     just_parts = args.just_parts
@@ -657,11 +657,11 @@ if __name__ == "__main__":
     just_board = args.just_board
     show_passes = args.show_passes
     quit_on_fail = args.quit_on_fail
-        
-    
-    
-    move_specs = ChessMoveNotation.game_to_specs(moves) 
-    desc = cbs.get_move_desc() 
+
+
+
+    move_specs = ChessMoveNotation.game_to_specs(moves)
+    desc = cbs.get_move_desc()
     display_board(desc)
     for move_spec in move_specs:
         cbs.push_bd(cb)
@@ -674,7 +674,7 @@ if __name__ == "__main__":
             SlTrace.lg(f"{desc} {stage} Error: {move_spec}: {cmn.err}")
             if quit_on_fail:
                 break
-           
+
         else:
             desc = cbs.get_move_desc()
             if not just_complete and not just_board:
@@ -686,17 +686,17 @@ if __name__ == "__main__":
             if cmn.decode_complete():
                 SlTrace.lg(f"{desc} {stage} {cmn.err}")
                 bd_str = cbp.display_board_str()
-                SlTrace.lg("\n"+bd_str)                
+                SlTrace.lg("\n"+bd_str)
                 if quit_on_fail:
                     break
                 continue
             else:
                 if not just_board:
                     SlTrace.lg(f"{desc} {stage} {cmn}")
-                
+
         cmn.make_move()
         if include_board or just_board or SlTrace.trace("print_board"):
-            desc = cbs.get_move_desc() 
+            desc = cbs.get_move_desc()
             display_board(desc)
 
     SlTrace.lg(f"End of selftest from {__file__}")
@@ -705,4 +705,4 @@ if __name__ == "__main__":
         SlTrace.lg(f"First error: move {cmn.err_first_move_no}:"
                    f" {cmn.err_first}")
     if gui_display:
-        mw.mainloop()     
+        mw.mainloop()

@@ -13,7 +13,7 @@ class ChessboardStack:
         self.board_stack = []
         self.cur_bd_index = -1      # Reference to current board in stack
                                 # < 0 ==> no current board
-        
+
 
     def push_bd(self, bd=None):
         """ Push board onto board stack
@@ -26,7 +26,7 @@ class ChessboardStack:
         self.board_stack.append(bd.copy())  # subsequent changs not seen
         self.cur_bd_index = len(self.board_stack)-1     # Point to last pushed
         return self.board_stack[self.cur_bd_index]
-            
+
     def move_undo(self):
         """ Undo current move
         :returns: current board, None if can't undo
@@ -34,12 +34,12 @@ class ChessboardStack:
         cb = self.get_bd(-1)
         if cb is None:
             return None
-        
+
         self.cur_bd_index -= 1
         cm =  cb.get_move()    # board's latest move
 
         return cm
-        
+
     def redo(self):
         """ Redo last undone move
         :returns: current board, None if can't redo
@@ -47,7 +47,7 @@ class ChessboardStack:
         cb = self.get_bd(1)
         if cb is None:
             return None
-        
+
         self.cur_bd_index += 1
         return cb.get_move()
 
@@ -60,7 +60,7 @@ class ChessboardStack:
         if index < 0:
             index = len(self.board_stack)-index
         self.cur_bd_index = index
-                    
+
     def get_bd(self, back=None, index=None):
         """ Get board from board stack
         :back: going relative:
@@ -75,9 +75,9 @@ class ChessboardStack:
         bd_index = self.get_bd_index(back=back, index=index)
         if bd_index is None:
             return None
-                
+
         return self.board_stack[bd_index]
-                    
+
     def get_bd_index(self, back=None, index=None):
         """ Get board index in stack
         :back: going relative:
@@ -96,10 +96,10 @@ class ChessboardStack:
         bd_index = index+back
         if bd_index < 0:
             return None
-        
+
         if bd_index > len(self.board_stack)-1:
             return None
-        
+
         return bd_index
 
     def get_move_desc(self, back=None):
@@ -127,7 +127,7 @@ class ChessboardStack:
         else:
             desc = "Begin Game"
         return desc
-    
+
     def copy(self):
         """ Copy chess stack
         :returns: copy of stack
@@ -135,26 +135,26 @@ class ChessboardStack:
         new_cbs = copy.copy(self)
         new_cbs.board_stack = self.board_stack[:]
         return new_cbs
-    
+
     """ 
     Operations on current board
     """
-    
+
     def get_err_count(self):
         cb = self.get_bd()
         if cb is None:
             return 0
-        
+
         return cb.get_err_count()
-        
+
 
     def standard_setup(self):
         cb = self.get_bd()
         if cb is None:
             return None
-        
+
         cb.standard_setup()
-                
+
     def get_move(self, rel=0):
         """ Get game move
         :rel: relative to current move
@@ -162,10 +162,10 @@ class ChessboardStack:
         """
         cb = self.get_bd(rel)
         if cb is None:
-            return None     
+            return None
 
         return cb.get_move()
-    
+
     def get_move_no(self, rel=0):
         """ Get current move no
         :rel:  releative to current default: current
@@ -173,9 +173,9 @@ class ChessboardStack:
         cb = self.get_bd()
         if cb is None:
             return 0
-        
+
         return cb.get_board_no()
-    
+
     def move_redo(self):
         """ Backup one move
         :returns: previous move, None if none
@@ -183,8 +183,8 @@ class ChessboardStack:
         cb = self.get_bd(1)
         if cb is None:
             return None
-        
-        self.cur_bd_index += 1
-        return self.get_move()     
 
-  
+        self.cur_bd_index += 1
+        return self.get_move()
+
+

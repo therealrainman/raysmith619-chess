@@ -17,16 +17,16 @@ class SelectionOK(wx.Frame):
         self.selected_data = None
         self.doOK = doOK
         self.doCancel = doCancel
-        
+
         super().__init__(parent, title='SelectionOK')
 
         # Add a panel so it looks correct on all platforms
         self.panel = wx.Panel(self, wx.ID_ANY)
         title = wx.StaticText(self.panel, wx.ID_ANY, 'SelectionOK')
-        
+
         self.listCtrl = VirtualListCtrl(self.panel, dataSource=dataSource)
 
-        
+
         okBtn = wx.Button(self.panel, wx.ID_ANY, 'OK')
         cancelBtn = wx.Button(self.panel, wx.ID_ANY, 'Cancel')
         self.Bind(wx.EVT_BUTTON, self.onOK, okBtn)
@@ -40,7 +40,7 @@ class SelectionOK(wx.Frame):
 
         titleSizer.Add(title, 0, wx.ALL, 5)
 
-        listCtrlSizer.Add(self.listCtrl, 0, wx.ALL|wx.CENTER|wx.EXPAND, 5) 
+        listCtrlSizer.Add(self.listCtrl, 0, wx.ALL|wx.CENTER|wx.EXPAND, 5)
         btnSizer.Add(okBtn, 0, wx.ALL, 5)
         btnSizer.Add(cancelBtn, 0, wx.ALL, 5)
 
@@ -60,12 +60,12 @@ class SelectionOK(wx.Frame):
         if self.doOK:
             self.closeProgram()
             self.doOK(selection)
-            
+
     def onCancel(self, event):
         self.closeProgram()
         if self.doCancel:
             self.doCancel()
-            
+
     def closeProgram(self):
         self.Close()
 
@@ -81,7 +81,7 @@ class SelectionOK(wx.Frame):
     def Wait(self):
         """ Wait till ok/cancel
         """
-        
+
 
     def getSelection(self):
         """ Get selected data
@@ -91,22 +91,22 @@ class SelectionOK(wx.Frame):
         data = self.selected_data
         self.closeProgram()
         return data
-    
-                 
+
+
 # Run the program
 if __name__ == '__main__':
     import os
-    
+
     from graphics_braille.select_trace import SlTrace
     from chess_game_data_source import ChessGameDataSource
-    
+
     os.chdir(os.path.dirname(__file__))
     game_file = '../games/fischer.pgn'
     SlTrace.lg(f"game_file:{os.path.abspath(game_file)}")
     dataSource = ChessGameDataSource(game_file)
-    
+
     app = wx.App()
-    
+
     sel = SelectionOK(None, dataSource=dataSource)
     sel.Show()
     app.MainLoop()

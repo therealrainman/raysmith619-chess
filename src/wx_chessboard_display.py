@@ -8,11 +8,11 @@ import wx
 from select_trace import SlTrace
 from wx_chess_piece_images import ChessPieceImages
 
-            
+
 """ Setup the piece images, currently size fixed
 """
 class ChessboardDisplay(wx.Frame):
-    
+
     def __init__(self,
                  cbs,
                  parent=None,   # prepended to *args list
@@ -24,7 +24,7 @@ class ChessboardDisplay(wx.Frame):
                  dark_sq = "#a65",         # brown
                  #light_sq = "#ffffff",      # white
                  #dark_sq = "#769656",       # green
-                 **kwargs,       # passed to wx.Frame                 
+                 **kwargs,       # passed to wx.Frame
                 ):
         """ Create new chessboard display
         :cbs:  chessboard stack (ChessboardStack)
@@ -50,7 +50,7 @@ class ChessboardDisplay(wx.Frame):
             nsqx = nsqx,
             nsqy = nsqy,
             light_sq = light_sq,        # tan
-            dark_sq = dark_sq,         # brown            
+            dark_sq = dark_sq,         # brown
             )
 
     def InitUI(self,
@@ -100,7 +100,7 @@ class ChessboardDisplay(wx.Frame):
         self.squares_bounds = []         # square bounds array [ic][ir]
         border_size = self.sq_size//2
         x_left = border_size    ### - self.sq_size//2
-        y_top = border_size  -   self.sq_size//2        
+        y_top = border_size  -   self.sq_size//2
         y_bot = y_top + self.nsqy*self.sq_size   # y increases downward
         bd_width = int(self.nsqx*self.sq_size+2*border_size)
         bd_height = int(self.nsqy*self.sq_size+2*border_size+2*border_size)
@@ -110,7 +110,7 @@ class ChessboardDisplay(wx.Frame):
             for ir in range(self.nsqy): # index row bottom to top
                 ul_cx1 = int(x_left + ic*self.sq_size)
                 ul_cy1 = int(y_bot - (ir+1)*self.sq_size)
-                lr_cx2 = int(ul_cx1 + self.sq_size) 
+                lr_cx2 = int(ul_cx1 + self.sq_size)
                 lr_cy2 = int(ul_cy1 + self.sq_size)
                 sq_color = self.dark_sq if (ic+ir)%2==0 else self.light_sq
                 dc.SetPen(wx.Pen(sq_color, style=wx.SOLID))
@@ -152,7 +152,7 @@ class ChessboardDisplay(wx.Frame):
         else:
             return []
 
-                        
+
     def display_pieces(self, dc, title=None, piece_squares=None):
         """ Display pieces CALLED from OnPaint
         erase all displayed pieces tags="piece_tags"
@@ -178,7 +178,7 @@ class ChessboardDisplay(wx.Frame):
         tag piece items with "piece_tags"
         :dc: wx.PaindDC(self)  - device context
         :ps: piece-square e.g. Ke8 is black King in original square e8
-        """            
+        """
         if match := re.match(r'([KQRBNPkqrbnp])([a-h])([1-8])', ps):
             piece = match.group(1)
             sq_file = match.group(2)
@@ -190,15 +190,15 @@ class ChessboardDisplay(wx.Frame):
             c_x = (ul_cx1+lr_cx2)//2  - self.sq_size//2      ### ??? Fudge
             c_y = (ul_cy1+lr_cy2)//2  - self.sq_size//2      ### ??? Fudge
             bitmap = self.cpi.get_piece_bitmap(piece, width=self.sq_size,
-                                               height=self.sq_size )            
+                                               height=self.sq_size )
             dc.DrawBitmap(bitmap, c_x, c_y)
 
         else:
             err = f"Unrecognized piece-square: {ps}"
             SlTrace.lg(err)
             raise Exception(err)
-                
-        
+
+
 
 if __name__ == '__main__':
     from select_trace import SlTrace
@@ -207,12 +207,12 @@ if __name__ == '__main__':
     from chessboard_print import ChessboardPrint
     from chessboard import Chessboard
     from wx_cgd_menus import CgdMenus
-    
+
     app = wx.App()
-        
+
     SlTrace.clearFlags()
     cbs = ChessboardStack()
-    
+
     pieces_list = [
         'FEN:rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
         ':Kc1Qe1kh7 w',
@@ -226,7 +226,7 @@ if __name__ == '__main__':
     for pieces in pieces_list:
         frame = wx.Frame(None, pos=(fpos_x, fpos_y))
         fpos_x += fpos_x_inc
-        fpos_y += fpos_y_inc 
+        fpos_y += fpos_y_inc
         cb = Chessboard(pieces=pieces)
         cbs.push_bd(cb)
         cbp = ChessboardPrint(cb)

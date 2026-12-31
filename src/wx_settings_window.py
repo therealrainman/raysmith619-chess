@@ -34,7 +34,7 @@ class SettingsWindow(wx.PopupWindow):
         panel_sizer.Add(settings_panel,proportion=0,
                            flag=wx.EXPAND | wx.ALL, border=5)
         self.SetSizer(panel_sizer)
-        
+
         settings_sizer = wx.BoxSizer(wx.VERTICAL)
 
         self.cb_display_move_direction = wx.CheckBox(settings_panel, -1,
@@ -92,7 +92,7 @@ class SettingsWindow(wx.PopupWindow):
         self.cb_shortest_move_interval.SetForegroundColour(cb_color)
         settings_sizer.Add(self.cb_shortest_move_interval,proportion=0,
                            flag=wx.EXPAND | wx.ALL, border=5)
-        
+
         settings_panel.SetSizer(settings_sizer)
         x0 = y0 = 200
         w = h = 200
@@ -101,37 +101,37 @@ class SettingsWindow(wx.PopupWindow):
 
     """ Settings panel event functions
     """
-    
+
     def cmd_print_board(self, event=None):
         val = self.cb_print_board.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Print_board")
-    
+
     def cmd_display_move_direction(self, event=None):
         val = self.cb_display_move_direction.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Display Move Direction")
-    
+
     def cmd_display_move(self, event=None):
         val = self.cb_display_move.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Display Move")
-    
+
     def cmd_display_final_pos(self, event=None):
         val = self.cb_display_final_pos.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Display Final Position")
-    
+
     def cmd_stop_on_error(self, event=None):
         val = self.cb_stop_on_error.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Stop on Error")
-    
+
     def cmd_print_fen(self, event=None):
         val = self.cb_print_fen.GetValue()
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + "Print FEN")
-    
+
     def cmd_shortest_move_interval(self, event=None):
         val = self.cb_shortest_move_interval.GetValue()
         msg1 = "Don't " if not val else ""
@@ -146,5 +146,5 @@ if __name__ == '__main__':
     #frame.SetBackgroundColour(wx.Colour("green"))
     frame.Show()
     settings_win = SettingsWindow(frame, "SettingsFrame",
-                                  size=size) 
-    app.MainLoop()  
+                                  size=size)
+    app.MainLoop()

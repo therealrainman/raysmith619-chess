@@ -11,7 +11,7 @@ from chess_settings_support import SettingsDisplay
 
 class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
 
-    
+
     def __init__(self, parent=None, title=None, size=None,
             update_data_fun=None):
         """ Setup data panel
@@ -34,7 +34,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         main_panel = wx.Panel(self, name=title)
 
         settings_panel = wx.Panel(main_panel, size=size)
-        main_sizer = wx.BoxSizer(wx.VERTICAL)        
+        main_sizer = wx.BoxSizer(wx.VERTICAL)
         main_sizer.Add(settings_panel, wx.EXPAND)
         main_panel.SetSizer(main_sizer)
         main_sizer.Fit(main_panel)
@@ -79,22 +79,22 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         self.Bind(wx.EVT_CHECKBOX, self.cmd_stop_on_error,
                   self.cb_stop_on_error)
         settings_sizer.Add(self.cb_stop_on_error, wx.EXPAND)
-        
+
         self.cb_shortest_move_interval = wx.CheckBox(settings_panel, -1,
                     "Use Shortest Move Interval")
         self.Bind(wx.EVT_CHECKBOX, self.cmd_shortest_move_interval,
                   self.cb_shortest_move_interval)
         settings_sizer.Add(self.cb_shortest_move_interval, wx.EXPAND)
-        
+
         self.cb_set_fastest_run = wx.CheckBox(settings_panel, -1,
                     "Set FASTEST Run")
         self.Bind(wx.EVT_CHECKBOX, self.cmd_set_fastest_run,
                   self.cb_set_fastest_run)
         settings_sizer.Add(self.cb_set_fastest_run, wx.EXPAND)
-        
+
         move_interval_panel = wx.Panel(settings_panel)
         move_interval_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        move_interval_panel.SetSizer(move_interval_sizer)        
+        move_interval_panel.SetSizer(move_interval_sizer)
         settings_sizer.Add(move_interval_panel, wx.EXPAND)
         move_interval_panel.SetSizer(move_interval_sizer)
         move_interval_label = wx.StaticText(
@@ -102,14 +102,14 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         move_interval_sizer.Add(move_interval_label)
         self.tc_move_interval = wx.TextCtrl(move_interval_panel,
                                     wx.ID_ANY, size=(40,20),
-                                    style=wx.TE_PROCESS_ENTER)        
+                                    style=wx.TE_PROCESS_ENTER)
         self.Bind(wx.EVT_TEXT_ENTER, self.cmd_enter_move_interval,
                   self.tc_move_interval)
         move_interval_sizer.Add(self.tc_move_interval, wx.EXPAND)
-        
+
         game_interval_panel = wx.Panel(settings_panel)
         game_interval_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        game_interval_panel.SetSizer(game_interval_sizer)        
+        game_interval_panel.SetSizer(game_interval_sizer)
         settings_sizer.Add(game_interval_panel, wx.EXPAND)
         game_interval_panel.SetSizer(game_interval_sizer)
         game_interval_label = wx.StaticText(
@@ -117,7 +117,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         game_interval_sizer.Add(game_interval_label)
         self.tc_game_interval = wx.TextCtrl(game_interval_panel,
                                     wx.ID_ANY, size=(40,20),
-                                    style=wx.TE_PROCESS_ENTER)        
+                                    style=wx.TE_PROCESS_ENTER)
         self.Bind(wx.EVT_TEXT_ENTER, self.cmd_enter_game_interval,
                   self.tc_game_interval)
         game_interval_sizer.Add(self.tc_game_interval, wx.EXPAND)
@@ -141,7 +141,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
             "Use_Shortest_Move_Interval" : self.cb_shortest_move_interval,
             "Set_FASTEST_Run" :{"wid" : self.cb_set_fastest_run,
                                "__not_data__" : True},
-            
+
             "Move_Interval" : {"wid" :self.tc_move_interval,
                                "type" : int},
             "Game_Interval" : {"wid" :self.tc_game_interval,
@@ -149,14 +149,14 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         }
 
     """ Debugging"""
-    
+
     def rp(self, msg):
         if msg is None:
             msg = " "
         SlTrace.lg(f"SettingsDataPanelDemo: {msg}")
         SlTrace.lg(f"update_data_fun:"
                 f" {self.update_data_fun}")
-    
+
     def _update_setting(self, name):
         """ Update widget val, report
         :name: setting name
@@ -164,8 +164,8 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         val = self.get_name_val(name)
         self._update_data_fun(name, val)
         self.print_name_val(name, val)
-    
-    
+
+
     def update_setting(self, name, val=None):
         """ Update widget val, report
         :name: setting name
@@ -175,11 +175,11 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
             val = True
         self._update_data_fun(name, val)
         self.print_name_val(name, val)
-        
+
     def print_name_val(self, name, val):
         msg1 = "Don't " if not val else ""
         SlTrace.lg(msg1 + name)
-    
+
     def cmd_print_board(self, event=None):
         self._update_setting("Print_Board")
 
@@ -188,25 +188,25 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
 
     def cmd_display_move(self, event=None):
         self._update_setting("Display_Move")
-    
+
     def cmd_display_final_pos(self, event=None):
         self._update_setting(name = "Display_Final_Position")
-    
+
     def cmd_stop_on_error(self, event=None):
         self._update_setting(name = "Stop_on_Error")
-    
+
     def cmd_print_fen(self, event=None):
         self._update_setting("Print_FEN")
-    
+
     def cmd_shortest_move_interval(self, event=None):
         self._update_setting("Use_Shortest_Move_Interval")
-    
+
     def cmd_set_fastest_run(self, event=None):
         self._update_setting("Set_FASTEST_Run")
-    
+
     def cmd_enter_move_interval(self, event=None):
         self._update_setting("Move_Interval")
-    
+
     def cmd_enter_game_interval(self, event=None):
         self._update_setting("Game_Interval")
 
@@ -216,24 +216,24 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         """
         if name not in self.name_to_info:
             raise SelectError(f"{name} not in name_to_info")
-        
+
         name_info = self.name_to_info[name]
         if not isinstance(name_info, dict):
             name_info = {"wid" : name_info}
         if "type" not in name_info:
             name_info["type"] = bool
         return name_info
-    
+
     def get_name_wid(self, name):
         info = self.get_name_info(name)
         return info["wid"]
-        
+
     def get_name_type(self, name):
         info = self.get_name_info(name)
         return info["type"]
 
     """ Data access methods
-    """    
+    """
     def get_get_name_val_fun(self, name):
         """ Get get_val function        
         :name: setting name
@@ -241,9 +241,9 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         """
         wid = self.get_name_wid(name)
         if isinstance(wid, wx.TextCtrl):
-           return self.make_tc_get_fun(name) 
+           return self.make_tc_get_fun(name)
         return wid.GetValue
-    
+
     def get_set_name_val_fun(self, name):
         """ Get set_val function
         :name: setting name
@@ -251,7 +251,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         """
         wid = self.get_name_wid(name)
         if isinstance(wid, wx.TextCtrl):
-           return self.make_tc_set_fun(name) 
+           return self.make_tc_set_fun(name)
         return wid.SetValue
 
     def make_tc_set_fun(self, name):
@@ -262,7 +262,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         def set_val(value):
             set_str = str(value)
             wid.SetValue(set_str)
-        return set_val    
+        return set_val
 
     def make_tc_get_fun(self, name):
         """ make TextCtrl get call function
@@ -273,8 +273,8 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         def get_val():
             value = wid.GetValue()
             return var_type(value)
-        return get_val    
-        
+        return get_val
+
     def get_name_val(self, name):
         """ Get value for name
         NOT USED MUCH - most action is via get_fun's
@@ -284,8 +284,8 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         """
         get_fun = self.get_get_name_val_fun(name)
         val = get_fun()
-        return val        
-    
+        return val
+
     def set_name_val(self, name, value):
         """ Get widget value for name
         NOT USED MUCH - most action is via set_fun's
@@ -305,7 +305,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         """
         self.update_data_fun = update_data_fun
 
-            
+
 
 if __name__ == '__main__':
     app = wx.App()
@@ -320,12 +320,12 @@ if __name__ == '__main__':
     settings_sizer = wx.BoxSizer(wx.VERTICAL)
     def data_update_fun(name, value):
         SlTrace.lg(f"""data_update_fun("{name}", {value})""")
-        
+
     settings_data_panel = ChessSettingsDataPanel(settings_panel,
-                                title="data panel", size=size) 
+                                title="data panel", size=size)
     settings_sizer.Add(settings_data_panel, wx.EXPAND)
     settings_panel.SetSizer(settings_sizer)
     settings_panel.Show()
     settings_data_panel.set_update_data_fun(data_update_fun)
     settings_data_panel.rp("After set_update_data_fun")
-    app.MainLoop()  
+    app.MainLoop()

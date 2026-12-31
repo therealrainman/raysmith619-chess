@@ -3,4 +3,3 @@
 class ChessError(Exception):
     def __init__(self, msg):
         raise Exception(msg)
-    

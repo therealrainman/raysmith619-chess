@@ -24,7 +24,7 @@ class CastleInfo:
         self.dest_sq = dest_sq
         self.king_sq = king_sq      # Original sq
         self.rook_sq = rook_sq
-        
+
 class ChessPieceMovement:
 
     """
@@ -54,7 +54,7 @@ class ChessPieceMovement:
     destination square is occupied by an opponent.
     EP capture is effect, if the previous opponent move is a
     2-square pawn move jumping the capture square. 
-    """      
+    """
     piece_type_dir_d = {
         # lists of tuples
         #   PAIR: (X,Y) or TRIPLE: (x,y,"capture"/"move")
@@ -68,7 +68,7 @@ class ChessPieceMovement:
         # black pawn MUST equal "p" with y entries negated
         "p-black" : [(0,-1,"move"),
             (-1,-1, "capture"), (1,-1,"capture")],
-        
+
         "n" : [(1,2), (2,1), (2,-1), (1,-2),
                (-1,-2), (-2,-1), (-2,1), (-1,2)],
         "b" : [(1,1), (1,-1), (-1,-1), (-1,1)],
@@ -76,12 +76,12 @@ class ChessPieceMovement:
     }
     piece_type_dir_d["q"] =  piece_type_dir_d["r"] + piece_type_dir_d["b"]
     piece_type_dir_d["k"] = piece_type_dir_d["q"] # only one sq
-       
+
     def __init__(self, board):
         self.board = board
         self.spec = None    # Set by move decode
                             # to facilitate debugging
-                            
+
     def assert_sqs(self, sqs, sq_only=None,
                    sq_in=None, sq_out=None, desc=None):
         """ Assert squares are filled, not filled
@@ -115,7 +115,7 @@ class ChessPieceMovement:
         dest_piece = self.get_piece(dest_sq)
         if self.piece_to_type(dest_piece) == 'k':
             return False    # Oponent's king is in check
-        
+
         move_piece = self.get_piece(sq=orig_sq)
         if move_piece is None:
             SlTrace.lg(f"Original sq:{orig_sq} is empty"
@@ -126,25 +126,25 @@ class ChessPieceMovement:
         ck_board.place_piece(move_piece, dest_sq)
         if ck_board.poss_en_passant == dest_sq:
             ck_board.clear_sq(
-                    ck_board.poss_en_passant_rm_sq)        
+                    ck_board.poss_en_passant_rm_sq)
         ck_board.clear_sq(orig_sq)
         kpiece = self.piece_to_king(move_piece)
         king_pss = self.get_pieces(piece=kpiece, board=ck_board)
         if len(king_pss) == 0:
             SlTrace.lg(f"No king for piece: {move_piece}", "trace_no_king")
             return False    # Our king is not on board
-        
+
         if len(king_pss) > 1:
             SlTrace.lg(f"Too many kings for piece: {move_piece} : {king_pss}")
             return False
-        
+
         king_ps = king_pss[0]
         king_sq = self.ps_to_sq(king_ps)
 
-        
+
         if self.is_attacked(move_piece, king_sq, board=ck_board):
             return True         # King would be attacked
-        
+
         return False
 
 
@@ -187,7 +187,7 @@ class ChessPieceMovement:
         move_to_sqs_base = self.get_move_sqs_base(
             piece, orig_sq=orig_sq,
             rep=rep)
-        
+
         # Avoid leaving king in check
         # or king passing through check via castling
         move_to_sqs = {}
@@ -214,8 +214,8 @@ class ChessPieceMovement:
         if dest_sq in move_to_sqs_castle:
             castle_info = move_to_sqs_castle[dest_sq]
             return self.castle_discard(castle_info)
-        
-        # Just verify not leaving king in check                    
+
+        # Just verify not leaving king in check
         return self.leave_king_in_ckeck(dest_sq=dest_sq,
                                    orig_sq=orig_sq)
 
@@ -238,7 +238,7 @@ class ChessPieceMovement:
             attsqs = self.get_attacking_pieces(ps, to_move)
             if len(attsqs) > 0:
                 return True     # An attacker
-            
+
     def get_adj_sq(self, sq, dir):
         """ Get adjacent square in direction (x,y) 
         :sq: our square e.g, a1
@@ -247,15 +247,15 @@ class ChessPieceMovement:
         """
         file_no, rank_no = self.sq_to_file_rank(sq, to_int=True)
         file_inc, rank_inc = dir[0],dir[1]
-        file_no += file_inc   
+        file_no += file_inc
         rank_no += rank_inc
         if (file_no < 1 or file_no > self.get_nsqx()
             or rank_no < 1 or rank_no > self.get_nsqy()):
             return None
-            
+
         adj_sq = self.file_rank_to_sq(file=file_no, rank=rank_no)
         return adj_sq
-    
+
     def get_move_sqs_base(self, piece,
                             orig_sq,
                             rep=None):
@@ -275,13 +275,13 @@ class ChessPieceMovement:
         """
         if piece == 'p' or piece == 'P':
             return self.get_move_pawn_dir_sqs(piece, orig_sq)
-        
+
         if rep is None:
             rep = max(self.get_nsqx(), self.get_nsqy())
-            
+
         sqs_d = {}              # Dictionary, by dest_sq, of contents
         move_sqs_castle = {}    # Dictionary, by dest_sq, of castle info
-        
+
         piece_type = self.piece_to_type(piece)
         our_color = self.piece_color(piece)
         list_dirs = self.piece_type_dir_d[piece_type]
@@ -291,16 +291,16 @@ class ChessPieceMovement:
                 sq = self.get_adj_sq(sq, dir)
                 if sq is None:
                     break   # over board edge
-                sq_piece = self.get_piece(sq)                    
+                sq_piece = self.get_piece(sq)
                 if sq_piece is None:
-                    sqs_d[sq] = sq_piece    # save empty    
+                    sqs_d[sq] = sq_piece    # save empty
                     continue
-                
-                # Square is occupied                
+
+                # Square is occupied
                 sq_piece_color = self.piece_color(sq_piece)
                 if sq_piece_color == our_color:
                     break   # End, Not a capture situation
-                
+
                 sqs_d[sq] = sq_piece
                 break       # End if capturing piece
 
@@ -320,7 +320,7 @@ class ChessPieceMovement:
             if castle_info.can_castle:
                 dest_sq = castle_info.dest_sq
                 sqs_d[dest_sq] = self.get_piece(dest_sq)
-                
+
             kingside = False    # queenside
             castle_info = self.castle_info(piece,
                                 orig_sq, kingside=kingside,
@@ -328,7 +328,7 @@ class ChessPieceMovement:
             if castle_info.can_castle:
                 dest_sq = castle_info.dest_sq
                 sqs_d[dest_sq] = self.get_piece(dest_sq)
-                
+
         return sqs_d
 
     pawn_dirs = {
@@ -353,7 +353,7 @@ class ChessPieceMovement:
         piece_type = self.piece_to_type(piece)
         our_color = self.piece_color(piece)
         rep = 2 if self.pawn_is_at_origin(piece, orig_sq) else 1
-        list_dirs = self.pawn_dirs[piece]    
+        list_dirs = self.pawn_dirs[piece]
         for dir in list_dirs:
             special_dir = dir[2]
             sq = orig_sq
@@ -368,15 +368,15 @@ class ChessPieceMovement:
                     and special_dir == "capture"):
                         sqs_d[sq] = None    # Maybe we should "place" the pawn here?
                         break   # End  of this dir
-                    
-                sq_piece = self.get_piece(sq)                    
+
+                sq_piece = self.get_piece(sq)
                 if sq_piece is None:
                     if special_dir == "capture":
                         break  # quit if capture sq is empty
-                    else:    
-                        sqs_d[sq] = sq_piece    # save empty    
+                    else:
+                        sqs_d[sq] = sq_piece    # save empty
                         continue
-                else:   # Square is occupied                
+                else:   # Square is occupied
                     sq_piece_color = self.piece_color(sq_piece)
                     if special_dir == "capture":
                         if sq_piece_color == our_color:
@@ -419,16 +419,16 @@ class ChessPieceMovement:
                 king_dest_sq = 'c8'
                 rook_orig_sq = 'a8'
                 rook_dest_sq = 'd8'
-                
+
         if piece_type == 'k':
             orig_sq = king_orig_sq
             dest_sq = king_dest_sq
-            
+
         elif piece_type == 'r':
             orig_sq = rook_orig_sq
             dest_sq = rook_dest_sq
         return orig_sq, dest_sq
-        
+
     def castle_info(self, piece, orig_sq, kingside=True,
                    ck_for_check=False):
         """ Check if this piece (type and color)
@@ -449,11 +449,11 @@ class ChessPieceMovement:
         if not self.castle_opportunity(kingside=kingside,
                                to_move=to_move):
             return no_castle
-        
+
         # Check for basic positional requirements
         if not self.castle_piece_req(piece, orig_sq, kingside=kingside):
             return no_castle
-            
+
         king = self.piece_to_king(piece)
         king_orig_sq, king_dest_sq = self.castle_orig_dest_sq(
                             king,kingside=kingside)
@@ -473,8 +473,8 @@ class ChessPieceMovement:
                 if self.is_attacked(king, sq):
                     return no_castle    # Can't start, land
                                     # or pass occupied
-        
-        castle_info = CastleInfo(True, piece, dest_sq, 
+
+        castle_info = CastleInfo(True, piece, dest_sq,
                        king_orig_sq, rook_orig_sq)
         return castle_info
 
@@ -490,12 +490,12 @@ class ChessPieceMovement:
         piece_type = self.piece_to_type(piece)
         if piece_type != 'k' and piece_type != 'r':
             return False
-        
+
         # Find our king and rook
         king = self.piece_to_king(piece)
         king_orig_sq, king_dest_sq = self.castle_orig_dest_sq(king,
                                                     kingside)
-        
+
         rook = self.piece_to_rook(piece)
         rook_orig_sq, rook_dest_sq = self.castle_orig_dest_sq(rook,
                                                               kingside)
@@ -504,30 +504,30 @@ class ChessPieceMovement:
             return False
         if piece_type == 'k' and orig_sq != king_orig_sq:
             return False
-        
+
         # Check if both king and rook at proper position
         if self.get_piece(king_orig_sq) != king:
             return False
-        
+
         if self.get_piece(rook_orig_sq) != rook:
             return False
-        
+
         # Check if destination squares are vacant
         # Note this is redundant with vacant traversal
         # test below - should we do simple test first?
         if self.get_piece(king_dest_sq) != None:
             return False    # dest is occupied
-        
+
         if self.get_piece(rook_dest_sq) != None:
             return False    # dest is occupied
-     
+
         # Check traversal squares are vacant
         trav_sqs = self.get_intervening_sqs(king_orig_sq,
                                             rook_orig_sq)
         for sq in trav_sqs:
             if self.get_piece(sq) is not None:
                 return False    # Can't land or pass occupied
-       
+
         return True
 
     def is_at_origin(self, piece, sq):
@@ -539,10 +539,10 @@ class ChessPieceMovement:
         file_int, rank_int = self.sq_to_file_rank(sq, to_int=True)
         if piece == "p":
             return True if rank_int == 7 else False
-    
+
         if piece == "P":
             return True if rank_int == 2 else False
-        
+
         raise ChessError("{pice = } not a pawn")
 
     def piece_to_king(self, piece):
@@ -558,10 +558,10 @@ class ChessPieceMovement:
         :returns: the rook for this piece's color
         """
         return 'R' if piece.isupper()  else 'r'
-    
+
     """ 
     Links to board
-    """    
+    """
 
 
     def castle_opportunity(self, to_move="white", kingside=True):
@@ -573,7 +573,7 @@ class ChessPieceMovement:
         """
         return self.board.castle_opportunity(to_move=to_move,
                                              kingside=kingside)
-        
+
     def get_opponent_pieces(self, to_move=None, board=None):
         """ Get all side to move pieces
         :to_move: black/white
@@ -584,7 +584,7 @@ class ChessPieceMovement:
         if board is None:
             board = self.board
         return board.get_opponent_pieces(to_move=to_move)
-        
+
     def piece_to_move(self, piece):
         """ get to_move from piece
         capital pieces are white
@@ -592,7 +592,7 @@ class ChessPieceMovement:
         :returns: black/white for whos move
         """
         return self.board.piece_to_move(piece)
-            
+
     def file_rank_to_sq(self, file=None, rank=None):
         """ Convert rank, file to sq notation
         :file: int 1-8 or str: a-h
@@ -638,7 +638,7 @@ class ChessPieceMovement:
         :returns: dictionary by sq of place holder
         """
         return self.board.all_sqs()
-        
+
     def clear_board(self):
         """ Empty board of pieces
         """
@@ -652,20 +652,20 @@ class ChessPieceMovement:
         file, rank = self.sq_to_file_rank(sq, to_int=True)
         if piece == 'p' and rank == 7:
             return True
-        
+
         if piece == 'P' and rank == 2:
             return True
-        
+
         return False
-    
-            
+
+
     def is_moved(self, sq):
         """ Tell if piece, originating at this square
         has ever been moved
         :sq: origin square
         """
         return self.board.is_moved(sq)
-    
+
     def set_as_moved(self, sq):
         """ Set piece, originating at this sq
         as moved.  Note if another piece is moved from this
@@ -705,15 +705,15 @@ class ChessPieceMovement:
         else:
             target_piece = None
             target_sq = ps
-            
+
         if to_move is None:
             to_move = self.get_to_move()
-        
+
         target_piece_type = self.piece_to_type(target_piece)
         att_pcs = self.att_pieces_black if to_move == "white" else self.att_pieces_white
-        att_piece_sqs = self.get_pieces(att_pcs)   
+        att_piece_sqs = self.get_pieces(att_pcs)
         attacking_psq = {}
-        
+
         # If target is king, attackers need not worry about
         # going into check
         ck_for_check = False if target_piece_type=='k' else True
@@ -723,9 +723,9 @@ class ChessPieceMovement:
                                         orig_sq=att_sq,
                                         ck_for_check=ck_for_check)
             if target_sq in att_move_to_sqs:
-                attacking_psq[att_sq] = att_piece 
+                attacking_psq[att_sq] = att_piece
         return attacking_psq
-    
+
     def is_attacked(self, piece, sq, board=None):
         """ Check if piece is attacked (by an opponent)
         :piece: our piece Upper case for white
@@ -742,7 +742,7 @@ class ChessPieceMovement:
             if self.is_attacking(opp_piece, orig_sq=opp_sq, dest_sq=sq,
                                  board=board):
                 return True
-        
+
         return False    # No attackers
 
     def is_attacking(self, piece, orig_sq, dest_sq, board=None):
@@ -763,23 +763,23 @@ class ChessPieceMovement:
         if piece_type == 'p':
             return self.is_attacking_pawn(piece, orig_sq, dest_sq,
                                           board=board)
-        
+
         if piece_type == 'k':
             return self.is_attacking_king(piece, orig_sq, dest_sq,
                                           board=board)
-        
+
         if piece_type == 'q':
             return self.is_attacking_queen(piece, orig_sq, dest_sq,
                                           board=board)
-        
+
         if piece_type == 'r':
             return self.is_attacking_rook(piece, orig_sq, dest_sq,
                                           board=board)
-        
+
         if piece_type == 'b':
             return self.is_attacking_bishop(piece, orig_sq, dest_sq,
                                           board=board)
-        
+
         if piece_type == 'n':
             return self.is_attacking_knight(piece, orig_sq, dest_sq,
                                           board=board)
@@ -792,14 +792,14 @@ class ChessPieceMovement:
         :board: Chessboard default: self.board NOT USED
         :returns: True if attacked
         """
-    
+
         inc_x,inc_y = self.inc_xy(orig_sq, dest_sq)
         if (abs(inc_x) == 1 and abs(inc_y) == 2
             or abs(inc_x) == 2 and abs(inc_y) == 1):
             return True
-        
+
         return False
-    
+
     def is_attacking_pawn(self, piece, orig_sq, dest_sq, board=None):
         """ Check if knight attacking
         :piece: attacking piece
@@ -809,7 +809,7 @@ class ChessPieceMovement:
         :returns: True if attacked
         """
         if board is None:
-            board = self.board    
+            board = self.board
         inc_x,inc_y = self.inc_xy(orig_sq, dest_sq)
         if self.piece_color(piece) == 'white':
             capt_incs = (-1,1), (1,1)
@@ -818,41 +818,41 @@ class ChessPieceMovement:
         for capt_inc in capt_incs:
             if capt_inc[0] == inc_x and capt_inc[1] == inc_y:
                 return True
-    
+
     def is_attacking_king(self, piece, orig_sq, dest_sq, board=None):
         """ Check if king attacking
         :piece: attacking piece
         :orig_sq: attacking square
         :dest_sq: attacked square
         :returns: True if attacked
-        """    
+        """
         if board is None:
-            board = self.board    
+            board = self.board
         inc_x,inc_y = self.inc_xy(orig_sq, dest_sq)
         capt_incs = ChessPieceMovement.piece_type_dir_d['k']
         for capt_inc in capt_incs:
             if capt_inc[0] == inc_x and capt_inc[1] == inc_y:
                 return True
-         
-        return False   
-    
+
+        return False
+
     def is_attacking_queen(self, piece, orig_sq, dest_sq, board=None):
         """ Check if queen attacking
         :piece: attacking piece
         :orig_sq: attacking square
         :dest_sq: attacked square
         :returns: True if attacked
-        """    
+        """
         if board is None:
-            board = self.board    
+            board = self.board
         if self.is_attacking_rook(piece,orig_sq,dest_sq, board=board):
             return True
-        
+
         if self.is_attacking_bishop(piece,orig_sq,dest_sq, board=board):
             return True
-        
+
         return False
-    
+
     def is_attacking_rook(self, piece, orig_sq, dest_sq, board=None):
         """ Check if rook attacking
         :piece: attacking piece
@@ -873,9 +873,9 @@ class ChessPieceMovement:
                 if piece is not None:
                     return False    # Something in the way
             return True             # Nothing in the way
-        
+
         return False
-    
+
     def is_attacking_bishop(self, piece, orig_sq, dest_sq, board=None):
         """ Check if bishop attacking
         :piece: attacking piece
@@ -896,9 +896,9 @@ class ChessPieceMovement:
                 if piece is not None:
                     return False    # Something in the way
             return True             # Nothing in the way
-        
+
         return False
-                
+
         capt_incs = ChessPieceMovement.piece_type_dir_d['k']
         for capt_inc in capt_incs:
             if capt_inc[0] == inc_x and capt_inc[1] == inc_y:
@@ -914,9 +914,9 @@ class ChessPieceMovement:
         orig_file_no, orig_rank_no = self.sq_to_file_rank(orig_sq, to_int=True)
         dest_file_no, dest_rank_no = self.sq_to_file_rank(dest_sq, to_int=True)
         inc_x = dest_file_no - orig_file_no
-        inc_y = dest_rank_no - orig_rank_no 
-        return inc_x, inc_y   
-        
+        inc_y = dest_rank_no - orig_rank_no
+        return inc_x, inc_y
+
     def get_assert_test_count(self):
         """ Get test count
         """
@@ -960,14 +960,14 @@ class ChessPieceMovement:
         """ Clear assert fail count
         """
         self.board.clear_assert_fail()
-        
+
     def set_assert_fail_max(self, max=10):
         """ Set maximum assert_fail_reports till
             exception raised
         :max: maximum till quit
         """
         self.board.set_assert_fail_max(max=max)
-        
+
     def assert_fail_report(self, err):
         """ Report assert fail
         :err: report string
@@ -998,7 +998,7 @@ class ChessPieceMovement:
         :returns: dictionary of destination squares, empty if none
         """
         return self.board.get_castle_move_to_sqs(piece, orig_sq=orig_sq)
-            
+
     def get_piece(self, sq=None, file=None, rank=None):
         """ Get piece at sq, None if empty
         :sq: square notatin e.g., a1 if present
@@ -1007,7 +1007,7 @@ class ChessPieceMovement:
         :rank: rank str or int: 1- 
         """
         return self.board.get_piece(sq=sq, file=file, rank=rank)
-    
+
     def get_pieces(self, piece=None, piece_type=None, board=None):
         """ Get piece-square list for board setting
         :piece: get only matching pieces
@@ -1035,14 +1035,14 @@ class ChessPieceMovement:
         :returns: piece type (lowercase)
         """
         return self.board.piece_to_type(piece)
-    
+
     def ps_to_sq(self, ps):
         """ Get square from piece_square
         :ps: piece-square spec
         :returns: square
         """
         return self.board.ps_to_sq(ps=ps)
-        
+
     def place_pieces(self, piece_sqs):
         """ Place piece in square, first deleting destination contents
         :piece: piece, e.g. p black pawn, P white pawn
@@ -1050,7 +1050,7 @@ class ChessPieceMovement:
         :returns: previous contents of destination sq, None if empty
         """
         return self.board.place_pieces(piece_sqs=piece_sqs)
-        
+
     def assert_pieces(self, piece_sqs):
         """ Verify piece(s) is(are) present
         :piece: piece, e.g. p black pawn, P white pawn
@@ -1065,8 +1065,8 @@ class ChessPieceMovement:
         :sq: square notation, e.g., e1
         """
         self.board.clear_sq(sq)
-        
-        
+
+
     def place_piece(self, piece, sq=None):
         """ Place piece in square, first deleting destination contents
         :piece: piece, e.g. p black pawn, P white pawn
@@ -1074,7 +1074,7 @@ class ChessPieceMovement:
         :returns: previous contents of destination sq, None if empty
         """
         return self.board.place_piece(piece, sq=sq)
-        
+
     def make_move(self, orig_sq=None, dest_sq=None,
                   spec=None,
                   dest_sq_mod=None,
@@ -1092,7 +1092,7 @@ class ChessPieceMovement:
                   spec=spec,
                   dest_sq_mod=dest_sq_mod,
                   update=update)
-        
+
     def to_piece_sq(self, piece=None, sq=None):
         """Produce piece_square even if piece is None
         :piece: piece or None if empty
@@ -1114,7 +1114,7 @@ class ChessPieceMovement:
         :sq: sq to remove OK if sq is empty
         """
         self.board.remove_piece(sq=sq)
-            
+
     def save_move(self, orig_sq=None, dest_sq=None,
                   spec=None, orig_sq_2=None, dest_sq_2=None):
         """ Save move info, to enable undo
@@ -1127,14 +1127,14 @@ class ChessPieceMovement:
         self.board.save_move(orig_sq=orig_sq, dest_sq=dest_sq,
                   spec=spec, orig_sq_2=orig_sq_2, dest_sq_2=dest_sq_2)
 
-    
+
     def ps_to_sq(self, ps):
         """ Get square from piece_square
         :ps: piece-square spec
         :returns: square
         """
         return self.board.ps_to_sq(ps)
-        
+
     def ps_to_p_sq(self, ps):
         """ Get piece,sq from piece-square
         :ps: piece-square spec

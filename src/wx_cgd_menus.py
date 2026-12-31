@@ -31,7 +31,7 @@ class CgdMenus:
             frame = wx.Frame(None)
         self.frame = frame
         self.frame.Show()
-        
+
         self.menu_setup()
 
     def on_alt_a(self, event):
@@ -68,8 +68,8 @@ class CgdMenus:
             "file", "scanning","settings",
             "game", "enter moves", "auxiliary"
             ]
-            
-        # Settings for each menu heading    
+
+        # Settings for each menu heading
         menus_settings = {
             "file" : {"heading" : "File"},
             "scanning" : {"heading" : "S&canning"},
@@ -78,7 +78,7 @@ class CgdMenus:
             "enter moves" : {"heading" : "Enter Moves"},
             "auxiliary" : {"heading" : "Auxiliary"},
         }
-        
+
         """ menus_items defines all the menu drop downs
         SEP - specifies a separator line
         
@@ -94,7 +94,7 @@ class CgdMenus:
         """
         fte = self.fte
         SEP = {"sep": "sep"}    # Menu item separator
-          
+
         menus_items = {
             "file":
                 [
@@ -136,15 +136,15 @@ class CgdMenus:
                 [
                 {"name" : "Trace", "cmd" : fte.trace_menu},
                 ],
-            
+
         }
-        
+
         self.frame.SetMenuBar(menubar)
         self.menus_cmd_menu_item = {}   # by menu short cut by cmd short cut
                                         # m[menu_sc][menu_item_sc] = cmd
 
         self.menu_direct_execution = {} # by menu_heading: direct function call
-                
+
         for menu_name in menu_name_list:
             menu_settings = menus_settings[menu_name]
             menu_heading = menu_settings["heading"]
@@ -164,7 +164,7 @@ class CgdMenus:
                 if len(menu_items) == 1:      # Direct execution if only one pull-down item
                    self.menu_direct_execution[menu_heading] = menu_item_specs["cmd"]
                    break    # No pull down list - just execution when Heading selected
-               
+
                 if "sep" in menu_item_specs:
                     menu_item = menu.Append(wx.ID_SEPARATOR)
                 else:
@@ -187,7 +187,7 @@ class CgdMenus:
                                 f" \nshortcuts in use {list(menu_items_scs)}")
                     else:
                         menu_items_scs[menui_sc] = menu_cmd
-   
+
                     menu_item = menu.Append(wx.ID_ANY, menu_item_heading)
                 self.frame.Bind(wx.EVT_MENU, menu_cmd, menu_item)
                 # Check for single menu item pulldown for direct execution
@@ -200,15 +200,15 @@ class CgdMenus:
         menu = event.GetMenu()
         if menu is None:
             return
-        
+
         # Check if the opened menu is your target blank menu
         menu_heading = menu.GetTitle()
-        
+
         if menu_heading in self.menu_direct_execution:
             direct_fun = self.menu_direct_execution[menu_heading]
             direct_fun()
             return
-        
+
         #self.frame.Skip()     # Pass on event
 
 
@@ -224,7 +224,7 @@ class CgdMenus:
         mcmis = self.menus_cmd_menu_item[menu_sc]
         if mi_sc not in mcmis:
             return None
-        
+
         return mcmis[mi_sc]
 
     def get_menu_scs(self):
@@ -241,11 +241,11 @@ class CgdMenus:
         """
         if menu_sc not in self.menus_cmd_menu_item:
             return None
-        
+
         menu_items = self.menus_cmd_menu_item[menu_sc]
-        return list(menu_items) 
-              
-        
+        return list(menu_items)
+
+
     def file_menu_add_command(self, label, command, underline):
         """ Setup menu commands, setup dispatch for direct call
         :label: add_command label
@@ -259,7 +259,7 @@ class CgdMenus:
 
         self.file_dispatch[menu_de.shortcut] = menu_de
 
-    
+
     def TBD(self, _=None):
         SlTrace.lg("To be developed")
 
@@ -268,7 +268,7 @@ class CgdMenus:
 
     def PropertiesFile(self, _=None):
         SlTrace.lg("Show PropertiesFile")
-                
+
     def file_direct_call(self, short_cut):
         """ Short-cut call direct to option
         :short_cut: one letter option for call 
@@ -347,7 +347,7 @@ class CgdMenus:
     """
     Links to front end 
     """
-    
+
     """
     General
     """
@@ -393,18 +393,18 @@ class CgdMenus:
 if __name__ == "__main__":
     import sys
     from unittest.mock import MagicMock
-    
+
     class CgdFake(MagicMock):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
-            
+
         def exit(self):
             SlTrace.lg("fte.exit()")
             sys.exit()
-        
+
         def get_ix_min(self):
             return 100
-                  
+
     app = wx.App()
     frame = wx.Frame(None)
     cgd = CgdFake()
@@ -413,21 +413,21 @@ if __name__ == "__main__":
     men_scs = menus.get_menu_scs()
     SlTrace.lg(f"Menus: {men_scs}")
     for men_sc in men_scs:
-        SlTrace.lg(f"menu {men_sc}")    
-        menu_item_scs = menus.get_menu_item_scs(men_sc)    
+        SlTrace.lg(f"menu {men_sc}")
+        menu_item_scs = menus.get_menu_item_scs(men_sc)
         SlTrace.lg(f"menu {men_sc} items: {menu_item_scs}")
 
     SlTrace.lg("Calling each function")
     for men_sc in men_scs:
-        SlTrace.lg(f"menu {men_sc}")    
+        SlTrace.lg(f"menu {men_sc}")
         men_item_scs = menus.get_menu_item_scs(men_sc)
-        for menui_sc in men_item_scs:    
+        for menui_sc in men_item_scs:
             cmd_command = menus.get_menu_cmd(men_sc, menui_sc)
             SlTrace.lg(f"Menu:{men_sc} Item:{menui_sc}", "menu")
             if men_sc == "f" and menui_sc.lower() == "x":
                 SlTrace.lg(f"Skipping Menu:{men_sc} Item:{menui_sc}")
                 continue
             cmd_command()
-            
-        
-        
+
+
+

@@ -17,10 +17,9 @@ class ChessGameAccess:
     def get_games(self, file, next_game_fun=None):
         """ Get next game
         :returns: (next game (PGN), None if end of file
-        """        
+        """
     def get_game_iterator(self):
         """
         Returns an iterator over chess games
         """
         return pgn.get_game_iterator(self.game_dir, self.error_dir)
-    

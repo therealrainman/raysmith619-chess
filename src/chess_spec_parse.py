@@ -63,17 +63,17 @@ class ChessSpecParse:
         self.matched = {}   # Matched attributes, by name
                             # matched sub pattern
         self.match_list()
-        
+
     def match_list(self):
         """ Run through list of matches
         Check matches for special circumstances
         """
         self._msg = "UNKNOWN REASON"
         self.rem_str = self.spec
-        
+
         if " " in self.spec:
             return self.error(f"Embeded space in spec '{self.spec}'")
-        
+
         for ptm in self.pt:
             pt_name, pt_regex = ptm
             pat_match = re.match(pt_regex, self.rem_str)
@@ -87,77 +87,77 @@ class ChessSpecParse:
                         if self.rem_str == "":
                             self._is_ok = True
                             return
-                        
+
                     case "ck" | "ck_mate":
                         if pat_match and (ck:=self.is_any(["+","#"])):
                             return self.error(f"misplaced {ck}")
-                    
+
                     case "castle_king" | "castle_queen":
                         if self.rem_str != "":
                             return self.error(f"Non-empty remaining string: '{self.rem_str}'")
 
                         self._is_ok = True
                         return
-                    
+
                     case "promotion":
                         if pat_match and (ck:=self.is_any(["=","(",")"])):
                             return self.error(f"misplaced {ck}")
-                    
+
                     case "destination":
                         pass
                     case "capture":
                         if (ck:=self.is_any(["x",":"])):
                             return self.error(f"misplaced {ck}")
-                        
+
                     case "piece":
                         if (ck:=self.is_any(list("KQRBNP"))):
                             return self.error(f"misplaced piece {ck}")
-                        
+
                     case "source_file":
                         if (ck:=self.is_any(list("abcdefgh"))):
                             return self.error(f"misplaced {ck}")
-                        
+
                     case "source_rank":
                         if (ck:=self.is_any(list("12345678"))):
                             return self.error(f"misplaced {ck}")
-                        
+
             else:
                 # For match fails
                 match pt_name:
                     case "game_res":
                         if (err_match:=re.match(r"^(.*?)(\d+-\d+)$", self.rem_str)):
                             return self.error(f"Bad game_res:'{err_match.group(2)}'")
-                        
+
                         if (err_match:=re.match(r"^(.*?)(\d+/\d+-\d+/\d+)$", self.rem_str)):
                             return self.error(f"Bad game_res: {err_match.group(2)}'")
-                    
+
                     case "destination":
                         if (err_match:=re.match(r"^(.*?)(\w\d+)$", self.rem_str)):
                             return self.error(f"Bad destination: {err_match.group(2)}'")
-                    
+
                     case "source_rank":
                         if (err_match:=re.match(r"^(.*?)([09])$", self.rem_str)):
                             return self.error(f"Bad rank: {err_match.group(2)}'")
-                    
+
                     case "source_file":
                         if (err_match:=re.match(r"^(.*?)([i-z])$", self.rem_str)):
                             return self.error(f"Bad rank: {err_match.group(2)}'")
-                            
+
                     case "piece":
                         self.matched[pt_name] = "P" # Pawn if no piece letter
                         if (ck:=self.is_any(list("KQRBNP"))):
                             return self.error(f"misplaced piece {ck}")
-                        
-                     
+
+
         if self.rem_str != "":
             second_look = ChessSpecParse(self.rem_str)
             if second_look and second_look.is_ok():
                 return self.error(f"Contains second spec: {self.rem_str}")
-            
+
             self._is_ok = False
             self._msg = f"Unused = '{self.rem_str}'"
             return
-        
+
         self._is_ok = True
 
     def error(self, msg):
@@ -182,7 +182,7 @@ class ChessSpecParse:
             if ck_str in st:
                 return ck_str
         return None
-                
+
     def att(self, att):
         """ Get attribute
         :att: attribute
@@ -191,7 +191,7 @@ class ChessSpecParse:
         if att in self.matched:
             return self.matched[att]
         return None
-        
+
     def atts_str(self):
         """ Return list of move attributes
         """
@@ -210,15 +210,15 @@ class ChessSpecParse:
                 else:
                     print(f"atts_str: unsupported {disp_type=}")
                     continue
-                
+
                 st += f" {disp}"
         return st
-                       
+
     def is_ok(self):
         """ Test if parsing succeeded
         """
         return self._is_ok
-    
+
     def msg(self):
         """ Returns error message
             None if OK
@@ -263,18 +263,18 @@ if __name__ == '__main__':
                 spec_err_desc = spl_ent[2]
             else:
                 spec_err_desc = None
-                
+
             csp = ChessSpecParse(spec)
             if not csp.is_ok() and spec_err_desc is None:
                 msg = f"{spec}: parse failed"
                 print(msg)
                 return msg
-            
+
             if csp.is_ok() and spec_err_desc is not None:
                 msg = f"{spec}: did not fail when {spec_err_desc}"
                 print(msg)
                 return msg
-            
+
             if list_ok:
                 print(f"{spec}: {csp.atts_str()}")
 
@@ -314,7 +314,7 @@ if __name__ == '__main__':
         ["multiple spec",   "e4 e5", "Two moves separated"],
         ["multiple spec",   "e4e5", "Two moves together"],
     ]
-    
+
     game_commentary = """
     Game of the Century
     From https://en.wikipedia.org/wiki/Algebraic_notation_(chess)
@@ -344,7 +344,7 @@ if __name__ == '__main__':
     list_ok = False
     #list_ok = True
     pat_exs_list_ok = True
-    
+
     msg = test_parse_game(game_commentary, demo_game_text, list_ok=list_ok)
     if msg:
         error_count += 1
@@ -353,4 +353,4 @@ if __name__ == '__main__':
     if msg:
         error_count += 1
         print(f"ERROR {error_count} {msg}")
-            
+

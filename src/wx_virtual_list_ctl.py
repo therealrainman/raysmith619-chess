@@ -17,7 +17,7 @@ class VirtualListCtrl(wx.ListCtrl):
         columns = dataSource.GetColumnHeaders()
         for col, text in enumerate(columns):
             self.InsertColumn(col, text)
-        
+
 
     def DoCacheItems(self, evt):
         self.dataSource.UpdateCache(
@@ -34,22 +34,22 @@ class VirtualListCtrl(wx.ListCtrl):
     def GetData(self, item):
         data = self.dataSource.GetItem(item)
         return data
-    
+
     def OnGetItemAttr(self, item):  return None
     def OnGetItemImage(self, item): return -1
 
 if __name__ == '__main__':
     import os
-    
+
     from select_trace import SlTrace
-    
+
     from chess_game_data_source import ChessGameDataSource
-    
-        
+
+
     os.chdir(os.path.dirname(__file__))
     game_file = '../games/fischer.pgn'
     SlTrace.lg(f"game_file:{os.path.abspath(game_file)}")
-        
+
     class DemoFrame(wx.Frame):
         def __init__(self, ):
             wx.Frame.__init__(self, None, -1,

@@ -24,7 +24,7 @@ class ChessSquare:
         "w": "white",
         "p": "pink",
         "l": "lavender",
-         
+
         }
 
     @classmethod
@@ -45,9 +45,9 @@ class ChessSquare:
         """
         if ch in cls.color_for_character:
             return cls.color_for_character[ch]
-        
+
         return "black"  # acceptible tkinter but not in our group
-        
+
     @classmethod
     def color_str(cls, color):
         """ convert turtle colors arg(s) to color string
@@ -60,7 +60,7 @@ class ChessSquare:
             else:
                 color_str = "pink"  # TBD - color tuple work
         return color_str
-    
+
     @classmethod
     def tuple_to_braille_cell(cls, tp):
         """ Create BrailleCell from (ix,iy,color)
@@ -68,15 +68,15 @@ class ChessSquare:
         """
         if isinstance(tp, BrailleCell):
             return tp
-        
+
         if len(tp) < 3:
             SlTrace.lg(f"tuple_to_braille_cell({tp})")
             tp = (0,0,"red")
         ix,iy,color = tp
         bc = BrailleCell(ix=ix, iy=iy, color=color)
         return bc
-    
-    
+
+
     def __init__(self, dots=None,
                  color=None, color_bg=None,
                  ix=0, iy=0,
@@ -109,7 +109,7 @@ class ChessSquare:
             else:
                 dots = self.dots_for_character[" "]
         self.dots = dots
-        if color_bg is None: 
+        if color_bg is None:
             color_bg = "white"
         self._color = color
         self._color_bg = color_bg
@@ -117,7 +117,7 @@ class ChessSquare:
             points = set()
         self.points = points
         self.canv_items = []        # canvas items
-        self.pi_number = None       # perimeter traverse number, if one 
+        self.pi_number = None       # perimeter traverse number, if one
         self.pi_type = ""           # o-outside, s-surrounding, i-inside
         self.comp_item = None       # graphics item, if one
 
@@ -128,15 +128,15 @@ class ChessSquare:
         if self._color_bg is not None:
             st += " bg:" + self._color_bg
         return st
-        
-    
+
+
     def braille_for_color(self, color):
         """ Return dot list for color
         :color: color string or tuple
         :returns: list of dots 1,2,..6 for first
                 letter of color
         """
-        
+
         if color is None:
             color = self._color
         if color is None:
@@ -153,7 +153,7 @@ class ChessSquare:
         if color is None:
             color = self._color
         return self.color_str(color)
-    
+
     def color_cell(self, color=None):
         """ Color cell
         :color: turtle color
@@ -169,13 +169,13 @@ class ChessSquare:
         :returns: True iff cell is visible
         """
         return self._visible
-    
+
     def set_ix(self, ix):
         """Set/modify ix index
         :ix: x index 
         """
         self.ix = ix
-    
+
     def set_iy(self, iy):
         """Set/modify iy index
         :iy: y index 

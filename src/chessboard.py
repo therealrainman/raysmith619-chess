@@ -68,13 +68,13 @@ class Chessboard:
                          standard_setup=standard_setup)
         if err:
             raise ChessError(err)
-        
+
     def copy(self):
         """ Copy information for independant opperation
         """
-        cb_new = copy.deepcopy(self)        
+        cb_new = copy.deepcopy(self)
         return cb_new
-                              
+
     def setup_board(self, pieces=None, standard_setup=True):
         """ Set board internals
         especially board for efficient access to board contents
@@ -85,17 +85,17 @@ class Chessboard:
         if pieces is None:
             if standard_setup:
                 return self.standard_setup()
-                
+
         piece_string = self.pieces
         self.clear_board()
-               
+
         if piece_string is None or piece_string == "":
             return None      # No pieces
-        
+
         if piece_string[0] == ":":  # Check for short form
             short_string = piece_string[1:]
             match_pieces = list(re.finditer(r'([KQRBNPkqrbnp]([a-h])([1-8]))', short_string))
-            if not match_pieces:                
+            if not match_pieces:
                 SlTrace.lg(f"short_string: {short_string} is not proper syntax")
                 raise Exception(f"short_string: '{short_string}' is not proper piece-square syntax")
             last_piece = match_pieces[-1]
@@ -111,15 +111,15 @@ class Chessboard:
             if match_to_move:
                 to_move = match_to_move.group(1)
             self.to_move = to_move
-            SlTrace.lg(f"to_move:{to_move}")        
+            SlTrace.lg(f"to_move:{to_move}")
         elif piece_string.upper().startswith("FEN:"):
             return self.fen_setup(piece_string)
         elif piece_string.upper().startswith("STANDARD:"):
             return self.standard_setup()
-        else:    
+        else:
             return("We don't yet handle anything other than short form")
 
-        
+
         if len(self.piece_squares) > 0:
             self.add_pieces(self.piece_squares)      # Populate board
 
@@ -129,7 +129,7 @@ class Chessboard:
         self.clear_board()
         self.piece_squares = []
         return self.fen_setup('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
-    
+
     def fen_check(self, fen_str):
         """ Validate FEN string
         :fen_str: FEN notation string
@@ -141,7 +141,7 @@ class Chessboard:
             self.err = cf.err
             return cf.err       # Bad syntax
         return None
-                                        
+
     def fen_setup(self, fen_str):
         """ Setup board piece_squares from FEN string
         Setup board state piece placement, etc from FEN specification
@@ -149,15 +149,15 @@ class Chessboard:
         :fen_str:  FEN notation string
         :returns: error message text, else None for success
         """
-        
+
         cf = ChessFEN()
         if cf.parse(fen_str):
             self.err = cf.err
             return cf.err       # Bad syntax just in case
-        
+
         self.clear_board()
-        self.piece_squares = []        
-        cf.export_to_bd(self)    
+        self.piece_squares = []
+        cf.export_to_bd(self)
         if (err := self.fen_check(fen_str)) is not None:
             return err
         return None
@@ -173,9 +173,9 @@ class Chessboard:
         """
         if sq in self.moved_pieces_d:
             return True
-        
+
         return False
-    
+
     def set_as_moved(self, sq, is_moved=True):
         """ Set originating at this square to is_moved state
         :sq: origin square
@@ -187,16 +187,16 @@ class Chessboard:
                 self.moved_pieces_d[sq] = True
             else:
                 if sq in self.moved_pieces_d:
-                    del self.moved_pieces_d[sq]         
+                    del self.moved_pieces_d[sq]
         return prev_moved
-    
+
     def set_as_moved(self, sq):
         """ Set piece, originating at this sq
         as moved.  Note if another piece is moved from this
         square the original piece has to have moved
         """
         self.moded_pieces_d = sq
-        
+
     def get_assert_test_count(self):
         """ Get test count
         """
@@ -224,7 +224,7 @@ class Chessboard:
     """
     Error processing
     """
-       
+
     def err_add(self, msg=None):
         """ Set and Count errors
         :msg: count as error if msg != ""
@@ -234,11 +234,11 @@ class Chessboard:
         if msg is not None and msg != "":
             SlTrace.lg(f"ERROR: {msg} {self.cm}")
             self.err_msg = msg
-            
+
         self.assert_fail_report(err=msg)
-        
+
         return msg
-        
+
     def clear_assert_test_count(self):
         """ Clear assert fail count
         """
@@ -252,7 +252,7 @@ class Chessboard:
         self.assert_fail_count = 0
         self.assert_first_fail = None
         self.assert_first_fail_move_no = 0
-        
+
     def get_assert_fail_count(self):
         """ Get test fail count - numbers of test errors
         """
@@ -263,14 +263,14 @@ class Chessboard:
         :return: fail test no
         """
         return self.assert_first_fail
-            
+
     def set_assert_fail_max(self, max=10):
         """ Set maximum assert_fail_reports till
             exception raised
         :max: maximum till quit
         """
         self.assert_fail_count_max = max
-        
+
     def assert_fail_report(self, err):
         """ Report assert fail
         :err: report string
@@ -282,11 +282,11 @@ class Chessboard:
             self.assert_first_fail += f" {self.assert_test_desc}"
             self.assert_first_fail += f" {err}"
             self.assert_first_fail_move_no = self.get_move_no()
-            
+
         if self.assert_fail_count >= self.assert_fail_count_max:
             raise Exception(f"Assert fail maximum"
                             f"({self.assert_fail_count_max}) reached"
-                            f" quitting")        
+                            f" quitting")
 
     def get_assert_first_fail_move_no(self):
         """ Get move no at first error
@@ -296,11 +296,11 @@ class Chessboard:
         """ Get error count, using assert -should change
         """
         return self.get_assert_fail_count()
-    
+
     def get_err_first_move_no(self):
-        return 
+        return
         return self.get_assert_first_fail_move_no()
-    
+
     def get_err_first(self):
         return self.get_assert_first_fail()
 
@@ -329,7 +329,7 @@ class Chessboard:
                 sq = self.file_rank_to_sq(file=file_no, rank=rank_no)
                 sqs[sq] = 'y'
         return sqs
-    
+
     def assert_sqs(self, sqs, sq_only=None,
                    sq_in=None, sq_out=None, desc=None):
         """ Assert squares are filled, not filled
@@ -367,7 +367,7 @@ class Chessboard:
                     sqs_out[sq] = 'z'
             sq_in = list(sqs_in)
             sq_out = list(sqs_out)
-            
+
         if sq_in is not None:
             if sq_only is None:
                 SlTrace.lg(f"     in: {sqs}", "found_sqs")
@@ -396,7 +396,7 @@ class Chessboard:
         piece = piece_square[0]
         sq = piece_square[1:]
         self.board_setting[sq] = piece
-        
+
     def clear_board(self):
         """ Empty board of pieces
         """
@@ -415,7 +415,7 @@ class Chessboard:
         :sq: square notation, e.g., e1
         """
         self.board_setting[sq] = None   # Leave for easy access
-        
+
     def get_piece(self, sq=None, file=None, rank=None, remove=False):
         """ Get piece at sq, None if empty
         :sq: square notation e.g., a1 if present
@@ -430,19 +430,19 @@ class Chessboard:
                     and (file is None or rank is None))
         if sq is not None:
             if sq in self.board_setting:
-                return self.board_setting[sq]            
+                return self.board_setting[sq]
             return None
-        
+
         sq = self.file_rank_to_sq(file=file, rank=rank)
         if sq is None:
             return None
-        
+
         if sq in self.board_setting:
             piece = self.board_setting[sq]
             if remove:
                 self.remove_piece(sq)
-            return piece 
-                    
+            return piece
+
         return None
 
     def remove_piece(self, sq):
@@ -461,17 +461,17 @@ class Chessboard:
         file_no, rank_no = self.sq_to_file_rank(sq, to_int=True)
         if len(dir) == 2:
             dir = dir[0],dir[1],None
-            
+
         file_inc, rank_inc, special = dir
-        file_no += file_inc   
+        file_no += file_inc
         rank_no += rank_inc
         if (file_no < 1 or file_no > self.nsqx
             or rank_no < 1 or rank_no > self.nsqy):
             return None
-            
+
         adj_sq = self.file_rank_to_sq(file=file_no, rank=rank_no)
         return adj_sq
-    
+
     def get_move_dir_sqs(self, piece,
                             orig_sq,
                             list_dirs, rep=None):
@@ -498,7 +498,7 @@ class Chessboard:
         else:
             file,rank = sq[0],sq[1]
         return file,rank
-            
+
     def file_rank_to_sq(self, file=None, rank=None):
         """ Convert rank, file to sq notation
         :file: int 1-8 or str: a-h
@@ -508,12 +508,12 @@ class Chessboard:
         if isinstance(file,int):
             if file < 1 or file > self.nsqx:
                 return None
-            
+
             file = chr(ord('a')+file-1)
         if isinstance(rank, int):
             if rank < 1 or rank > self.nsqx:
                 return None
-            
+
             rank = chr(ord('1')+rank-1)
         return file+rank
 
@@ -549,13 +549,13 @@ class Chessboard:
         """
         if to_move is None:
             to_move = self.get_to_move()
-        
+
         if to_move == "white":
             pieces = ("P","R","N","B","Q","K")
         else:
             pieces = ("p","r","n","b", "q","k")
-        return self.get_pieces(pieces)    
-                    
+        return self.get_pieces(pieces)
+
     def get_pieces(self, piece=None, piece_type=None):
         """ Get piece-square list for board setting
         :piece: list of pieces or piece - get only matching pieces
@@ -571,7 +571,7 @@ class Chessboard:
             for pc in piece:
                 pss.extend(self.get_pieces(piece=pc))
             return pss
-            
+
         if piece_type is not None:
             piece_type = piece_type.lower()
         piece_squares = []  # list <piece><rank><file>
@@ -583,13 +583,13 @@ class Chessboard:
             ptype = pce.lower()
             ps = None if piece is None else pce+sq
             if ((piece is not None and pce == piece)
-                or (piece_type is not None and 
+                or (piece_type is not None and
                     ptype == piece_type)
                 or piece is None and piece_type is None):
                     piece_squares.append(pce+sq)
                     piece_by_squares[sq] = pce  # for inversion
         return piece_squares
-    
+
 
     """
     game playing
@@ -611,8 +611,8 @@ class Chessboard:
         """
         if to_move is None:
             to_move = "white"
-        self.to_move = to_move    
-    
+        self.to_move = to_move
+
     def update_move(self):
         """ Update whose to move
         """
@@ -651,7 +651,7 @@ class Chessboard:
                 rook_sq = "a8"
                 rook_dest = "d8"
         return king_sq, king_dest, rook_sq, rook_dest
-            
+
 
     def can_castle(self, kingside=True, to_move=None):
         """ Determine if we can castle
@@ -668,7 +668,7 @@ class Chessboard:
         k_piece = "K" if to_move == "white" else "k"
         if self.get_piece(king_sq) != k_piece:
             return {}   # Some body else here
-        
+
         r_piece = "R" if to_move == "white" else "r"
         if self.get_piece(rook_sq) != r_piece:
             return {}   # Rook not in place
@@ -676,7 +676,7 @@ class Chessboard:
         # neither king nor rook can have moved
         if self.is_moved(king_sq) or self.is_moved(rook_sq):
                 return False
-                
+
         # No intervening square can be occupied
         passing_sqs = self.get_intervening_sqs(king_sq, rook_sq,
                         include_first=False, include_last=False)
@@ -731,7 +731,7 @@ class Chessboard:
         incl_sqs = {}
         file_no = f_file_no
         rank_no = f_rank_no
-        
+
         while True:
             sq = self.file_rank_to_sq(file=file_no, rank=rank_no)
             incl_sqs[sq] = sq
@@ -739,7 +739,7 @@ class Chessboard:
                 break
             file_no += x_per_step
             rank_no += y_per_step
-            
+
         if not include_first:
             del incl_sqs[first_sq]
         if not include_last:
@@ -758,14 +758,14 @@ class Chessboard:
         ps_sq = self.get_pieces(piece=piece)
         if len(ps_sq) == 0:
             return False    # No king to check
-        
+
         psq = ps_sq[0]
         attacking_pieces = self.get_attacking_pieces(psq)
         if len(attacking_pieces) > 0:
             return True
-        
-        return False            
- 
+
+        return False
+
 
     def piece_color(self, piece):
         """ Get piece's color
@@ -795,22 +795,22 @@ class Chessboard:
         if piece is None:
             piece = 'p'         # nominal
         return piece.lower()
-    
+
     def ps_to_sq(self, ps):
         """ Get square from piece_square
         :ps: piece-square spec
         :returns: square
         """
         return ps[1:]       # so far just one character pieces
-        
+
     def ps_to_p_sq(self, ps):
         """ Get piece,sq from piece-square
         :ps: piece-square spec
         :returns: piece,square
         """
         return ps[0],ps[1:]       # so far just one character pieces
-    
-        
+
+
     def place_piece(self, piece, sq=None):
         """ Place piece in square, first deleting destination contents
         :piece: piece, e.g. p black pawn, P white pawn
@@ -823,7 +823,7 @@ class Chessboard:
         self.board_setting[sq] = piece
         return prev_piece
 
-        
+
     def assert_pieces(self, piece_sqs):
         """ Verify piece(s) is(are) present
         :piece_sqs: piece-square  or comma,space separated string, or list/tuple
@@ -835,7 +835,7 @@ class Chessboard:
         for piece_sq in piece_sqs:
             if piece_sq == '':
                 continue
-            
+
             piece,sq = self.ps_to_p_sq(piece_sq)
             look_sqs[sq] = piece
             piece_found = self.get_piece(sq)
@@ -847,7 +847,7 @@ class Chessboard:
                 other_piece = self.get_piece(sq)
                 if other_piece is not None:
                     self.assert_fail_report(f"UNEXPECTED piece {other_piece} at {sq}")
-        
+
     def place_pieces(self, piece_sqs):
         """ Place piece in square, first deleting destination contents
         :piece_sqs: piece-square  or comma,space separated string, or list/tuple
@@ -857,10 +857,10 @@ class Chessboard:
         for piece_sq in piece_sqs:
             if piece_sq == '':
                 continue
-            
+
             piece,sq = self.ps_to_p_sq(piece_sq)
             self.place_piece(piece, sq)
-    
+
     def board_to_fen_str(self):
         """ Generate FEN notation string from current board state
         :returns: string of FEN notation
@@ -870,7 +870,7 @@ class Chessboard:
         cf.import_from_bd(self)
         fen_str += cf.to_fen_str()
         return fen_str
-    
+
     def print_board_to_fen(self):
         """ Print current board state as a FEN string
         """
@@ -887,16 +887,16 @@ class Chessboard:
         if to_move == "white":
             if kingside:
                 return self.can_castle_white_kingside
-            
+
             return self.can_castle_white_queenside
-        
+
         # black
         if kingside:
             return self.can_castle_black_kingside
-        
+
         return self.can_castle_black_queenside
-                
-       
+
+
     def make_move(self,
                   just_notation=False,
                   orig_sq=None,
@@ -938,13 +938,13 @@ class Chessboard:
         # Game result stops action
         if game_result is not None:
             return None
-        
+
         # Record for display
         if orig_sq is not None:
             self.orig_sq = orig_sq
         if dest_sq is not None:
             self.dest_sq = dest_sq
-            
+
         self.just_notation = just_notation      # To notify sub callers
         if orig_sq is None and not just_notation:
             err = f"make_move: spec:{spec} orig_sq:{orig_sq}"
@@ -952,7 +952,7 @@ class Chessboard:
             self.print_board_to_fen()
             SlTrace.lg("")
             return err
-        
+
 
         if dest_sq is None and not just_notation:
             err = f"make_move: spec{spec} dest_sq:{dest_sq}"
@@ -960,7 +960,7 @@ class Chessboard:
             SlTrace.lg("")
             self.print_board_to_fen()
             return err
-        
+
         if update:
             if orig_sq is not None:
                 prev_orig_sq_moved = self.set_as_moved(orig_sq)
@@ -970,10 +970,10 @@ class Chessboard:
             if orig_piece is None:
                 SlTrace.lg(f"orig_piece is None: bd: {self.board_to_fen_str()}")
                 return self.err_add(f"make_move: orig_sq({orig_sq} is empty)")
-            
+
             orig_piece_type = self.piece_to_type(orig_piece)
             dest_piece = self.get_piece(sq=dest_sq)
-            
+
             if orig_piece == "K":
                 self.can_castle_white_kingside = False
                 self.can_castle_white_queenside = False
@@ -998,11 +998,11 @@ class Chessboard:
                 self.can_castle_black_kingside = False
             elif dest_sq == "a8":
                 self.can_castle_black_queenside = False
-            
+
             if (self.poss_en_passant is not None
                     and orig_piece_type == 'p'
                     and dest_sq == self.poss_en_passant):
-                self.remove_piece(self.poss_en_passant_rm_sq)        
+                self.remove_piece(self.poss_en_passant_rm_sq)
             self.poss_en_passant = None         # Forgotten
             if orig_piece_type == 'p' or dest_piece is not None:    # pawn move or capture
                 self.half_move_clock = 0
@@ -1014,12 +1014,12 @@ class Chessboard:
                 elif o_rank == 7 and d_rank == 5:   # black 2 sq move
                     self.poss_en_passant = self.file_rank_to_sq(file=o_file, rank=o_rank-1)
                 self.poss_en_passant_rm_sq = dest_sq    # en passant capture will remove this
-                        
+
             else:
                 self.half_move_clock += 1
             if self.to_move == "black":
                 self.full_move_clock += 1
-                
+
             self.remove_piece(sq=orig_sq)
             dest_update = orig_piece if dest_sq_mod is None else dest_sq_mod
             self.place_piece(dest_update, dest_sq)
@@ -1032,8 +1032,8 @@ class Chessboard:
                 if dest2_sq is not None:
                     dest2_update = orig2_piece if dest2_sq_mod is None else dest_sq_mod
                     self.place_piece(dest2_update, dest2_sq)
-            
-            
+
+
             if game_result is None:
                 self.update_move()
             if orig_sq is not None:
@@ -1053,7 +1053,7 @@ class Chessboard:
         cm.orig_sq = mv_csu.orig_sq
         cm.dest_piece = mv_csu.dest_piece
         cm.dest_sq = mv_csu.dest_sq
-        
+
         cm.orig2_piece = mv_csu.orig2_piece
         cm.orig2_sq = mv_csu.orig2_sq
         cm.prev_orig2_sq_moved = mv_csu.prev_orig2_sq_moved
@@ -1072,8 +1072,8 @@ class Chessboard:
 
         mv_csu = self.move_undo_stack[-1]
         return self.csu_to_move(mv_csu)
-        
-                
+
+
     def move_redo(self):
         """ Undo previous undo:
         1. Leaving board state as it was before that undo
@@ -1082,10 +1082,10 @@ class Chessboard:
         """
         if len(self.move_redo_stack) == 0:
             return None
-        
+
         mv_csu = self.move_redo_stack.pop()
-        
-        
+
+
     def move_undo(self):
         """ Undo previous move:
         1. Leaving board state as it was before that move
@@ -1094,13 +1094,13 @@ class Chessboard:
         """
         if len(self.move_stack) == 0:
             return None
-        
+
         mv_csu = self.move_stack.pop()
         self.move_redo_stack.append(mv_csu)
         mv_csu.restore()
         move = self.csu_to_move(mv_csu)
         return move
-    
+
     def piece_to_move(self, piece):
         """ get to_move from piece
         capital pieces are white
@@ -1108,8 +1108,8 @@ class Chessboard:
         :returns: black/white for whos move
         """
         return "white" if piece.isupper() else "black"
-   
-                
+
+
     def to_piece_sq(self, piece=None, sq=None):
         """Produce piece_square even if piece is None
         :piece: piece or None if empty
@@ -1133,9 +1133,9 @@ class Chessboard:
         """
         if len(self.move_stack) < -back:
             return None
-        
+
         return self.move_stack[back]
-            
+
     def save_move(self,
                 orig_sq=None,
                 orig_piece=None,
@@ -1170,7 +1170,7 @@ class Chessboard:
             default: get from square
         :dest2_sq_mod: optional modified destination piece NOT USED
         """
-        
+
         if orig_piece is None:
             orig_piece = self.get_piece(orig_sq)
         if dest_piece is None:
@@ -1223,15 +1223,15 @@ class Chessboard:
         else:
             target_piece = None
             target_sq = ps
-            
+
         if to_move is None:
             to_move = self.get_to_move()
-        
+
         target_piece_type = self.piece_to_type(target_piece)
         att_pcs = self.att_pieces_black if to_move == "white" else self.att_pieces_white
-        att_piece_sqs = self.get_pieces(att_pcs)   
+        att_piece_sqs = self.get_pieces(att_pcs)
         attacking_psq = {}
-        
+
         # If target is king, attackers need not worry about
         # going into check
         ck_for_check = False if target_piece_type=='k' else True
@@ -1241,7 +1241,7 @@ class Chessboard:
                                         orig_sq=att_sq,
                                         ck_for_check=ck_for_check)
             if target_sq in att_move_to_sqs:
-                attacking_psq[att_sq] = att_piece 
+                attacking_psq[att_sq] = att_piece
         return attacking_psq
 
 
@@ -1277,13 +1277,13 @@ class Chessboard:
                 Empty if none
                 None if error
         """
-        return self.cpm.get_move_to_sqs(piece, orig_sq=orig_sq)            
+        return self.cpm.get_move_to_sqs(piece, orig_sq=orig_sq)
 
 
-        
+
 if __name__ == "__main__":
     from chessboard_print import ChessboardPrint
-    
+
     SlTrace.clearFlags()
     #cb = Chessboard(pieces=':Kc1Qe1kh7 w')
     cb = Chessboard(pieces='STANDARD:')

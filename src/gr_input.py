@@ -19,10 +19,10 @@ def gr_input(prompt="Enter", mw=None, default=None):
         mw = tk.Tk()
         mw.withdraw()
     input_window = tk.Toplevel(mw)
-    
+
     entry_var = tk.StringVar(input_window, default)  # Holds the entry text
     entry_text = None              # Set if OK
-   
+
     def ok_cmd():
         """ Function called  upon "OK" button
         """
@@ -30,11 +30,11 @@ def gr_input(prompt="Enter", mw=None, default=None):
         entry_text = entry_var.get()    # Retrieve
         SlTrace.lg(f"{entry_text = }")
         input_window.quit()                       # Exit tk mainloop
-        
+
     def return_process(event):
         ###print("Processing <Return>")
         ok_cmd()
-        
+
     label = tk.Label(input_window, text=prompt)    # Create Label with prompt
     label.pack(side=tk.LEFT)
 
@@ -49,7 +49,7 @@ def gr_input(prompt="Enter", mw=None, default=None):
     button.pack(side=tk.RIGHT)
     input_window.mainloop()                   # Loop till quit
     input_window.destroy()                    # cleanup
-    return entry_text 
+    return entry_text
 
 """
 Testing Code which only gets run if this file is

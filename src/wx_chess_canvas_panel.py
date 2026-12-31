@@ -18,13 +18,13 @@ from graphics_braille.select_trace import SlTrace, SelectError
 from wx_chess_piece_images import ChessPieceImages
 
 from graphics_braille.wx_stuff import *
-from graphics_braille.wx_canvas_panel import CanvasPanel 
-from graphics_braille.wx_canvas_panel_item import CanvasPanelItem            
+from graphics_braille.wx_canvas_panel import CanvasPanel
+from graphics_braille.wx_canvas_panel_item import CanvasPanelItem
 from graphics_braille.wx_adw_display_pending import AdwDisplayPending
 
-        
+
 class ChessCanvasPanel(CanvasPanel):
-    
+
     def __init__(self,
                  parent=None,   # prepended to *args list
                  app = None,
@@ -38,8 +38,8 @@ class ChessCanvasPanel(CanvasPanel):
                  #light_sq = "#ffffff",      # white
                  #dark_sq = "#769656",       # green
                  color=None,
-                 key_press_proc=None,                 
-                 **kwargs,       # passed to wx.Frame                 
+                 key_press_proc=None,
+                 **kwargs,       # passed to wx.Frame
                 ):
         """ Create new chessboard display
         :parent: Frame parent default: None passed to Frame
@@ -61,7 +61,7 @@ class ChessCanvasPanel(CanvasPanel):
         """
         self.is_window_setup = False    # Set True once window is fully set up
 
-        
+
         self.changed = True     # Set True iff painting required
         brt = 245
         self.background = wx.Colour(brt,brt,brt)
@@ -75,7 +75,7 @@ class ChessCanvasPanel(CanvasPanel):
         border_size = self.sq_size//2
         bd_width = self.nsqx*self.sq_size+2*border_size
         bd_height = self.nsqy*self.sq_size+2*border_size+border_size
-        
+
         if parent is None:
             parent = wx.Frame(None)
             cgd = None
@@ -97,8 +97,8 @@ class ChessCanvasPanel(CanvasPanel):
         ### TFD add items to pending
         for item in self.items:
             self.add_item(item)
-        
-        
+
+
     def get_pieces(self):
         """ Get current chess board
         Uses chessboard stack
@@ -108,7 +108,7 @@ class ChessCanvasPanel(CanvasPanel):
         else:
             return []
 
-                        
+
     def display_pieces(self, title=None, piece_squares=None):
         """ Display pieces CALLED from OnPaint
         erase all displayed pieces tags="piece_tags"
@@ -118,7 +118,7 @@ class ChessCanvasPanel(CanvasPanel):
         """
         if not hasattr(self, 'cpi'):
             return  # Piece info not ready  yet
-        
+
         if title is None:
             title = self.title
         self.title = title
@@ -138,7 +138,7 @@ class ChessCanvasPanel(CanvasPanel):
         """ Display piece in square
         tag piece items with "piece_tags"
         :ps: piece-square e.g. Ke8 is black King in original square e8
-        """            
+        """
         if match := re.match(r'([KQRBNPkqrbnp])([a-h])([1-8])', ps):
             piece = match.group(1)
             sq_file = match.group(2)
@@ -151,7 +151,7 @@ class ChessCanvasPanel(CanvasPanel):
             c_y = (ul_cy1+lr_cy2)//2  - self.sq_size//2      ### ??? Fudge
             bitmap = self.cpi.get_piece_bitmap(piece, width=self.sq_size,
                                                height=self.sq_size )
-            
+
             self.create_bitmap(ul_cx1, ul_cy1,
                                lr_cx2, lr_cy2, bitmap=bitmap,
                                desc=ps)
@@ -165,7 +165,7 @@ class ChessCanvasPanel(CanvasPanel):
         """ Set board
         """
         self.board = board
-                        
+
     def set_changed(self, set=True):
         """ Set canvas changed requesting
         repaint
@@ -185,7 +185,7 @@ class ChessCanvasPanel(CanvasPanel):
         """
         ul_cx1 = int(self.x_left + ic*self.sq_size)
         ul_cy1 = int(self.y_bot - (ir+1)*self.sq_size)
-        lr_cx2 = int(ul_cx1 + self.sq_size) 
+        lr_cx2 = int(ul_cx1 + self.sq_size)
         lr_cy2 = int(ul_cy1 + self.sq_size)
         sq_color = self.dark_sq if (ic+ir)%2==0 else self.light_sq
         dc.SetPen(wx.Pen(sq_color, style=wx.SOLID))
@@ -194,8 +194,8 @@ class ChessCanvasPanel(CanvasPanel):
         dc.DrawRectangle(rect)
         sq_bounds = (ul_cx1, ul_cy1, lr_cx2, lr_cy2)
         self.squares_bounds[ic,ir] = sq_bounds    # store bounds
-        self.squares_colors[ic,ir] = sq_color    
-    
+        self.squares_colors[ic,ir] = sq_color
+
     def OnPaint(self, e):
         """ Draw board
         """
@@ -203,13 +203,13 @@ class ChessCanvasPanel(CanvasPanel):
         dc = wx.PaintDC(self.grid_panel)
         #if not self.changed:
         #    return
-        
+
         self.SetBackgroundColour(self.background)
         self.squares_colors = {}  # square colors dict [ic,ir]
         self.squares_bounds = {}  # square bounds dict [ic,ir]
         border_size = self.sq_size//2
         self.x_left = border_size    ### - self.sq_size//2
-        self.y_top = border_size     ### - self.sq_size//2        
+        self.y_top = border_size     ### - self.sq_size//2
         self.y_bot = self.y_top + self.nsqy*self.sq_size   # y increases downward
         bd_width = int(self.nsqx*self.sq_size+2*border_size)
         bd_height = int(self.nsqy*self.sq_size+2*border_size+2*border_size)
@@ -218,8 +218,8 @@ class ChessCanvasPanel(CanvasPanel):
             for ir in range(self.nsqy): # index row bottom to top
                 self.draw_square(ic=ic, ir=ir, dc=dc)
                 ul_cx1, ul_cy1, lr_cx2, lr_cy2 = self.squares_bounds[ic,ir]
-                sq_color = self.squares_colors[ic,ir]    
-                
+                sq_color = self.squares_colors[ic,ir]
+
                 rank_font = wx.Font(wx.FontInfo(12))
                 dc.SetFont(rank_font)
                 rank_label = str(ir+1)
@@ -246,12 +246,12 @@ class ChessCanvasPanel(CanvasPanel):
         #self.set_changed(False)
         #self.Thaw()
         self.is_window_setup = True
-        
+
 
     """
     canvas_panel functions
     """
-        
+
     def scale_points(self, pts, sfx=None, sfy=None):
         """ scale a list of two dimensional points
         :pts: list of wx.Points
@@ -266,7 +266,7 @@ class ChessCanvasPanel(CanvasPanel):
         if use_orig_points:
             SlTrace.lg("use_orig_points", "paint")
             return pts[:]   # Copy of original points, unchanged
-        
+
         if sfx is None:
             sfx = self.sfx
         if sfy is None:
@@ -274,7 +274,7 @@ class ChessCanvasPanel(CanvasPanel):
         pts_s = []
         if len(pts) == 0:
             return pts_s
-        
+
         scale_1to1 = True
         if scale_1to1:
             sfx = sfy = 1.0
@@ -286,7 +286,7 @@ class ChessCanvasPanel(CanvasPanel):
             y_s = y0 + int((y-y0)*sfy)
             pts_s.append(wx_Point(x_s,y_s))
         return pts_s
-      
+
     def get_id(self):
         """ Get unique item id id
         """
@@ -297,7 +297,7 @@ class ChessCanvasPanel(CanvasPanel):
         """ Just a nothing call
         """
         return
-    
+
     def after(self, delay, callback=None):
         """ Call after delay
         :delay: delay in milliseconds
@@ -318,7 +318,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items.append(item)
         self.items_by_id[item.canv_id] = item    # store by id
         return item.canv_id
-                    
+
     def create_rectangle(self, cx1,cy1,cx2,cy2,
                                 **kwargs):
         """ Implement create_rectangle
@@ -331,7 +331,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items.append(item)
         self.items_by_id[item.canv_id] = item    # store by id
         return item.canv_id
-                    
+
     def create_bitmap(self, cx1,cy1,cx2,cy2,
                       bitmap, desc=None,
                                 **kwargs):
@@ -346,7 +346,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items.append(item)
         self.items_by_id[item.canv_id] = item    # store by id
         return item.canv_id
-    
+
     def create_cursor(self, x0,y0,x1,y1,
                         **kwargs):
         """ Implement create_cursor
@@ -358,7 +358,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items_by_id[item.canv_id] = item
         self.items.append(item)
         return item.canv_id
-    
+
     def create_oval(self, x0,y0,x1,y1,
                         **kwargs):
         """ Implement create_oval
@@ -370,7 +370,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items_by_id[item.canv_id] = item
         self.items.append(item)
         return item.canv_id
-    
+
     def create_point(self, x0,y0, radius=2,
                         **kwargs):
         """ Helper function to create a point
@@ -396,7 +396,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items_by_id[item.canv_id] = item
         self.items.append(item)
         return item.canv_id
-    
+
     def create_text(self, x0,y0,
                         **kwargs):
         """ Implement create_text
@@ -408,7 +408,7 @@ class ChessCanvasPanel(CanvasPanel):
         self.items_by_id[item.canv_id] = item
         self.items.append(item)
         return item.canv_id
-        
+
 
     def delete(self, *id_tags):
         """ Delete object(s) in panel
@@ -428,7 +428,7 @@ class ChessCanvasPanel(CanvasPanel):
                     item.deleted = True
                     #item.refresh()          # Force redraw
                     break   # id is unique
-            
+
                 if id_tag in item.tags:
                     item.deleted = True
 
@@ -460,7 +460,7 @@ class ChessCanvasPanel(CanvasPanel):
         if type(item) == int:
             item = self.id_to_item(item)
         item.draw()
-        
+
     def draw_items(self, items=None, rect=None,
                    types="create_composite"):
         """ Draw scalled items
@@ -491,12 +491,12 @@ class ChessCanvasPanel(CanvasPanel):
         self.sfy = self.cur_size.y/self.orig_size.y
         if len(items) == 0:
             return      # Short circuit if no items
-        
+
         items_points = self.get_items_points(items)
         items_points_scaled = self.scale_points(items_points)
 
         ipo = 0     # current offset into items_points_scaled
-        for item in items:                
+        for item in items:
             npts = len(item.points)
             points = items_points_scaled[ipo:ipo+npts]
             SlTrace.lg(f"item: {item}", "item")
@@ -519,16 +519,16 @@ class ChessCanvasPanel(CanvasPanel):
         for item in self.items:
             points += item.points
         return points
-    
+
     def set_check_proceed(self, proceed=True):
         self.check_proceed = proceed
 
     def my_app_kill(self, my_app):
         """ stop sup application loop
         :my_app: local wx.App instance
-        """         
+        """
         my_app.ExitMainLoop()
-        
+
     def check_for_display(self):
         """ Debug wait with event processing
         """
@@ -554,9 +554,9 @@ class ChessCanvasPanel(CanvasPanel):
         self.adw_dp.clear()
         if refresh:
             self.Refresh()
-        
-                
-                    
+
+
+
     def itemconfig(self, tags, **kwargs):
         """ Adjust items with tags with kwargs
         :tags: tag or tag list of items to change
@@ -565,7 +565,7 @@ class ChessCanvasPanel(CanvasPanel):
         """
         if type(tags) != list:
             tags = [tags]
-            
+
         for item in self.items:
             ins = item.tags.intersection(tags)
             if len(ins) > 0:   # item have tag?
@@ -574,9 +574,9 @@ class ChessCanvasPanel(CanvasPanel):
                     if kw == "outline":
                         item.kwargs[kw] = val
                     else:
-                        raise SelectError(f"itemconfig doesn't support {kw} (val:{val})")    
+                        raise SelectError(f"itemconfig doesn't support {kw} (val:{val})")
 
-    
+
     def update_item(self, item, **kwargs):
         """ Update cell, with "inplace" attribute changes
             refreshes item's region 
@@ -607,7 +607,7 @@ class ChessCanvasPanel(CanvasPanel):
         :returns: canv item
         """
         return self.items_by_id[canv_id]
-    
+
     def get_panel_items(self, loc, canv_type="create_rectangle"):
         """ Get item/items at this location
         :loc: wx.Point location at this point
@@ -620,7 +620,7 @@ class ChessCanvasPanel(CanvasPanel):
                 if item.canv_type == canv_type:
                     items.append(item)
         return items
-        
+
     def get_screen_loc(self, panel_loc):
         """ Convert panel location to screen location
         :panel_loc: wx_Point of location
@@ -630,7 +630,7 @@ class ChessCanvasPanel(CanvasPanel):
                               panel_loc.y+
                               self.grid_panel_offset)
         return screen_loc
-    
+
     #import pyautogui   #??? comment this line
                        #??? and first click causes
                        #??? the window to shrink
@@ -638,7 +638,7 @@ class ChessCanvasPanel(CanvasPanel):
     def on_mouse_left_down(self, e):
         """ Mouse down
         """
-                
+
         loc = self.get_panel_loc(e) # grid relative
         SlTrace.lg(f"\non_mouse_left_down panel({loc.x},{loc.y})"
                    f" [{e.Position.x}, {e.Position.y}]"
@@ -659,7 +659,7 @@ class ChessCanvasPanel(CanvasPanel):
     def on_mouse_left_down_win(self, e):
         """ Mouse down in window
         """
-                
+
         loc = wx_Point(e.Position)
         SlTrace.lg(f"\non_mouse_left_down_win ({loc.x},{loc.y})"
                    f" [{e.Position.x}, {e.Position.y}]"
@@ -672,7 +672,7 @@ class ChessCanvasPanel(CanvasPanel):
     def on_mouse_left_down_frame(self, e):
         """ Mouse down in window
         """
-                
+
         loc = wx_Point(e.Position)
         SlTrace.lg(f"\non_mouse_left_down_frame ({loc.x},{loc.y})"
                    f" [{e.Position.x}, {e.Position.y}]"
@@ -681,7 +681,7 @@ class ChessCanvasPanel(CanvasPanel):
                    f" GetClientAreaOrigin: {self.GetClientAreaOrigin()}", "paint"
                    )
         e.Skip()
-        
+
     def mouse_left_down_def(self, x, y):
         """ process mouse left down event
         Replaced for external processing
@@ -689,7 +689,7 @@ class ChessCanvasPanel(CanvasPanel):
         :y: mouse y coordinate
         """
         SlTrace.lg(f"mouse_left_down_proc x={x}, y={y}", "mouse_proc")
-    
+
     def set_mouse_left_down_proc(self, proc):
         """ Set link to front end processing of
         mouse left down event
@@ -717,14 +717,14 @@ class ChessCanvasPanel(CanvasPanel):
         """ Default mouse_b1_motion event proceessing
         """
         SlTrace.lg(f"mouse_b1_motion_proc(x={x}, y={y})")
-    
+
     def set_mouse_motion_proc(self, proc):
         """ Default mouse_motion event processing
         mouse motion event
         :proc: mouse processing function type proc(x,y)
         """
         self.mouse_motion_proc = proc
-   
+
     def set_mouse_b1_motion_proc(self, proc):
         """ Set link to front end processing of
         mouse b1 down motion event
@@ -739,18 +739,18 @@ class ChessCanvasPanel(CanvasPanel):
         #self.Update()
         #self.Show()
 
-    def refresh_item(self, item):        
+    def refresh_item(self, item):
         """ mark item's region to be displayed
         :item: CanvasPanelItem/id
         """
         if type(item) == int:
             if item >= len(self.items):
                 return      # Outside bounds - ignore
-            
+
             item = self.items[item]
         rect = item.bounding_rect()
         self.grid_panel.RefreshRect(rect)
-                    
+
     def refresh_rectangle(self, *args,
                                 **kwargs):
         """ Mark rectangle in need of repainting
@@ -786,7 +786,7 @@ class ChessCanvasPanel(CanvasPanel):
             self.grid_panel.Refresh()
             #self.grid_panel.Update()
             return
-    
+
         SlTrace.lg(f"update: refresh({x1,y1, x2,y2})", "refresh")
         if x1 is not None or x2 is not None:
             if isinstance(x1, wx.Rect):
@@ -797,7 +797,7 @@ class ChessCanvasPanel(CanvasPanel):
         else:
             self.grid_panel.Refresh()
         #self.grid_panel.Update()
-        
+
     """
     ----------------------- Keyboard Control --------------------
     """
@@ -810,22 +810,22 @@ class ChessCanvasPanel(CanvasPanel):
         """
         self.key_press_proc = proc
 
-       
+
     def on_char_hook(self, e):
         SlTrace.lg(f"\non_char_hook:{e}", "keys")
-        
+
         if e.AltDown():
             SlTrace.lg(f"{self.get_mod_str(e)}", "keys")
             e.Skip()    # Pass up to e.g., Menu
             return
-        
+
         SlTrace.lg(f"sym: {self.get_mod_str(e)}", "keys")
         SlTrace.lg(f"GetUnicodeKey:{e.GetUnicodeKey()}", "keys")
         SlTrace.lg(f"GetRawKeyCode:{e.GetRawKeyCode()}", "keys")
         SlTrace.lg(f"GetKeyCode:{e.GetKeyCode()}", "keys")
         SlTrace.lg(f"chr(GetKeyCode){chr(e.GetKeyCode())}"
                    f" {ord(chr(e.GetKeyCode()))}", "keys")
-        
+
         keysym = self.get_keysym(e)
         self.key_press_proc(keysym)
         self.grid_panel.SetFocus() # Give grid_panel focus
@@ -837,7 +837,7 @@ class ChessCanvasPanel(CanvasPanel):
             SlTrace.lg(f"{self.get_mod_str(e)}", "keys")
             e.Skip()    # Pass up to e.g., Menu
             return
-        
+
         SlTrace.lg(f"GetUnicodeKey:{e.GetUnicodeKey()}", "keys")
         SlTrace.lg(f"GetRawKeyCode:{e.GetRawKeyCode()}", "keys")
         SlTrace.lg(f"GetKeyCode:{e.GetKeyCode()}", "keys")
@@ -874,7 +874,7 @@ class ChessCanvasPanel(CanvasPanel):
         if ret != "": ret += "-"
         ret += self.get_keysym(e)
         return ret
-        
+
 
     def key_press(self, keysym):
         """ default/null simulated key event
@@ -895,7 +895,7 @@ class ChessCanvasPanel(CanvasPanel):
 
         if (key_code >= wx.WXK_NUMPAD0 and
             key_code <= wx.WXK_NUMPAD9):
-            return str(key_code-wx.WXK_NUMPAD0)        
+            return str(key_code-wx.WXK_NUMPAD0)
         if key_code == wx.WXK_ALT:
             return 'Alt_L'
         if key_code == wx.WXK_ESCAPE:
@@ -913,14 +913,14 @@ class ChessCanvasPanel(CanvasPanel):
 
         if len(ch) == 1:
             return ch
-        
+
         return '???'    # Unrecognized
 
 
     """
     Links to adw_display_pending
     """
-    
+
     def add_item(self, item):
         """ Add display item
         :item: item/id (CanvasPanelItem)
@@ -940,11 +940,11 @@ class ChessCanvasPanel(CanvasPanel):
         """
         return self.adw_dp.is_overlapping(item1, item2)
 
-        
+
     def add_cell(self, di_item):
         """ Add cell to be displayed
         :di_item: display item
-        """            
+        """
         self.adw_dp.add_cell(di_item)
 
     def add_cursor(self, cursor):
@@ -952,7 +952,7 @@ class ChessCanvasPanel(CanvasPanel):
         """
         self.adw_dp.add_cursor(cursor)
 
-    
+
     def display_pending(self, dc):
         """ Display list and clear it
         """
@@ -967,9 +967,9 @@ if __name__ == '__main__':
     from chessboard_print import ChessboardPrint
     from chessboard import Chessboard
     from wx_cgd_menus import CgdMenus
-    
+
     app = wx.App()
-        
+
     SlTrace.clearFlags()
     pieces_list = [
         'FEN:rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
@@ -977,7 +977,7 @@ if __name__ == '__main__':
     ]
     for pieces in pieces_list:
         side = 80*8+80*2
-        frame = wx.Frame(None, size=wx.Size(side,side)) 
+        frame = wx.Frame(None, size=wx.Size(side,side))
         cb = Chessboard(pieces=pieces)
         cbp = ChessboardPrint(cb)
         cbp.display_board()

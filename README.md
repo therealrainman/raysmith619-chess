@@ -21,6 +21,14 @@ py wx_chess_central_show.py
 Because of some hard to address issues, there are a number of errors during startup, which are mostly benign.
  I confess that I've not pushed my latest updates of graphics_braille to pypi.  My latest listing is at the end of
  this document.
+
+### Terminal playback
+Run the terminal game viewer with `uv run main.py`. To speak each move, install the optional speech dependency and enable it:
+```
+uv sync --extra speech
+uv run main.py --speak
+```
+Each move waits for its speech announcement to finish, then pauses one second before the next move by default. Use `--interval 0` to skip that extra pause. Speech is opt-in; regular terminal playback does not load `pyttsx3`.
  
 ## Goals
 My intention is to develop some tools to interpret, execute, and display chess games/situations.  While not striving to produce

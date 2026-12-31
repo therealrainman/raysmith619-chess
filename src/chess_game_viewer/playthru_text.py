@@ -6,6 +6,8 @@ import time
 import chess
 import chess.pgn
 
+from src.chess_game_viewer.speech import format_move_announcement
+
 
 DEFAULT_INTERVAL = 1.0
 DEFAULT_GAME_PGN = """
@@ -51,8 +53,8 @@ def print_position(board, description, output):
         print(f"{rank}  {row}", file=output)
 
 
-def play_game(game, interval=DEFAULT_INTERVAL, output=None):
-    """Print each position in a PGN game, pausing between moves."""
+def play_game(game, interval=DEFAULT_INTERVAL, output=None, speaker=None):
+    """Print positions, optionally announcing moves, with a pause between moves."""
     if interval < 0:
         raise ValueError("The move interval cannot be negative.")
 
@@ -71,6 +73,11 @@ def play_game(game, interval=DEFAULT_INTERVAL, output=None):
     for index, move in enumerate(moves):
         print("-" * 40, file=output)
         san = board.san(move)
+        announcement = (
+            format_move_announcement(board, move, index + 1, len(moves))
+            if speaker is not None
+            else None
+        )
         if board.turn == chess.WHITE:
             notation = f"After {board.fullmove_number}. {san}"
         else:
@@ -79,6 +86,8 @@ def play_game(game, interval=DEFAULT_INTERVAL, output=None):
         board.push(move)
         print_position(board, move_description, output)
         print()
+        if speaker is not None:
+            speaker.announce(announcement)
         if interval and index + 1 < len(moves):
             time.sleep(interval)
 

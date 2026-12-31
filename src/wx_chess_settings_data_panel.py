@@ -7,7 +7,7 @@ import wx
 
 from graphics_braille.select_trace import SlTrace, SelectError
 
-from graphics_braille.settings_display import SettingsDisplay
+from chess_settings_support import SettingsDisplay
 
 class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
 
@@ -295,7 +295,7 @@ class ChessSettingsDataPanel(wx.Panel, SettingsDisplay):
         :value: to set
         :returns: widget value
         """
-        set_fun = self.get_set_name_val_fun()
+        set_fun = self.get_set_name_val_fun(name)
         return set_fun(value)
 
     def set_update_data_fun(self, update_data_fun):

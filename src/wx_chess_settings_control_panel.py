@@ -7,7 +7,7 @@ import wx
 
 from graphics_braille.select_trace import SlTrace
 
-from graphics_braille.settings_display import SettingsDisplay
+from chess_settings_support import SettingsDisplay
 
 class ChessSettingsControlPanel(wx.Panel, SettingsDisplay):
     def __init__(self, parent=None, title=None, size=None,

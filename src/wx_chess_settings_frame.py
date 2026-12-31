@@ -48,7 +48,9 @@ class ChessSettingsFrame(ChessSettingsDisplay):
             control_prefix = "CHESS_SETTINGS_FRAME"
         self.caller_onclose = onclose     # caller's close out, if any
         
-        super().__init__(self,
+        super().__init__(parent=parent,
+                    title=title,
+                    size=size,
                     control_prefix=control_prefix,                 
                     update_data_fun=update_data_fun,
                     update_control_fun=update_control_fun,

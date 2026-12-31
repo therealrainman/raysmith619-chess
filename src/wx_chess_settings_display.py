@@ -11,9 +11,8 @@ TBD implement do/undo settings
 import wx
 
 from graphics_braille.select_trace import SlTrace
-from graphics_braille.settings_display import SettingsDisplay
 
-from graphics_braille.wx_settings_display_base import SettingsDisplayBase
+from chess_settings_support import SettingsDisplayBase
 from wx_chess_settings_data_panel import ChessSettingsDataPanel
 from wx_chess_settings_control_panel import ChessSettingsControlPanel
 
@@ -49,6 +48,9 @@ class ChessSettingsDisplay(SettingsDisplayBase):
         if control_panel_type is None:
            control_panel_type = ChessSettingsControlPanel 
         SettingsDisplayBase.__init__(self,
+                parent=parent,
+                title=title,
+                size=size,
                 data_panel_type=data_panel_type,
                 control_panel_type=control_panel_type,
                 update_data_fun=update_data_fun,

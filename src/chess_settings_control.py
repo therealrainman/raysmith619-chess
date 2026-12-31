@@ -6,14 +6,8 @@ Facilitates
     setting and retrieving settings
     persistent storage of values
 """
-import re
-import copy
-
-
-from graphics_braille.select_error import SelectError
 from graphics_braille.select_trace import SlTrace
-from graphics_braille.setting import Setting
-from graphics_braille.settings_control import SettingsControl
+from chess_settings_support import SettingsControl
 from chess_settings_server import ChessSettingsServer
 from wx_chess_settings_display import ChessSettingsDisplay
     
@@ -35,6 +29,11 @@ class ChessSettingsControl(SettingsControl):
         :update_report: update trace function
                         default: no report
         """
+        if settings_server is None:
+            settings_server = ChessSettingsServer()
+        if settings_display is None:
+            settings_display = ChessSettingsDisplay()
+
         settings_def_dict = {
                 "Display_Move_Direction" :
                     {"attr" : "setting_is_display_move_direction"},
@@ -57,12 +56,9 @@ class ChessSettingsControl(SettingsControl):
                     "set_fun" : settings_server.set_fastest_run},
                 "Move_Interval" :
                     {"attr" : "chess_loop_interval"},
+                "Game_Interval" :
+                    {"attr" : "end_game_interval"},
                 }
-        if settings_server is None:
-            settings_server = ChessSettingsServer()
-        if settings_display is None:
-            settings_display = ChessSettingsDisplay()
-            
         if settings_dict is None:
             settings_dict = settings_def_dict
             
@@ -72,6 +68,9 @@ class ChessSettingsControl(SettingsControl):
                          settings_dict=settings_dict,
                          control_prefix=control_prefix,
                          update_report=update_report)
+
+    def set_val(self, name, value, update_display=True):
+        return super().set_val(name, value, update_display=update_display)
     
             
 if __name__ == '__main__':
@@ -80,7 +79,7 @@ if __name__ == '__main__':
     import wx
     
     app = wx.App()
-    from wx_settings_display_base import SettingsDisplayBase
+    from chess_settings_support import SettingsDisplayBase
     
     SlTrace.setProps()
     SlTrace.clearFlags()

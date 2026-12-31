@@ -639,7 +639,7 @@ class ChessGameDisplay(wx.Frame):
         return self.settings_is_fastest_run
 
     def set_fastest_run(self, value=True):
-        self.settings_use_fastest_run = value
+        self.settings_is_fastest_run = value
         if not hasattr(self, "settings_win"):
             return value
         
@@ -661,7 +661,7 @@ class ChessGameDisplay(wx.Frame):
             sw.set_val(name="Print_FEN", value=self.old_setting_is_printing_fen)
             sw.set_val(name="Move_Interval", value=self.old_loop_interval)
                 
-        return self.settings_use_fastest_run
+        return self.settings_is_fastest_run
         
 
     def cmd_setting_game_start(self):
